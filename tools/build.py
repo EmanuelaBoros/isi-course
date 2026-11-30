@@ -492,7 +492,7 @@ pj_schema = schema([("especes",[("id","pk","clé"),("nom","",""),("type1","","")
   ("combats",[("id","pk","clé"),("vainqueur_id","fk","→ pokemons.id"),("perdant_id","fk","→ pokemons.id"),("date_combat","","")])])
 
 pj_pas = pas([("Récupérer vos identifiants", "Sur une VM R192, demandez à la page des serveurs vos informations de connexion : vous les recevez par mail (voir « D'abord : récupérer vos identifiants » plus bas).", None),
- ("Vous connecter en SSH", "Ouvrez un [[terminal]] et tapez la commande <code>ssh</code> avec votre port.", None),
+ ("Vous connecter en SSH", "Sur la VM R192, ouvrez un [[terminal]] (<span class=\"kbd\">Ctrl</span>+<span class=\"kbd\">Alt</span>+<span class=\"kbd\">T</span>) et tapez la commande <code>ssh</code> avec votre port.", None),
  ("Installer Apache", "Deux commandes pour installer le logiciel qui sert vos pages.", None),
  ("Vérifier que le serveur répond", "Ouvrez l'adresse de votre serveur dans le navigateur : vous voyez la page « Apache2 Default Page ».", None),
  ("Créer et déposer votre site", "Écrivez votre page HTML/CSS et déposez-la dans <code>/var/www/html</code> (avec nano ou FileZilla).", None),
@@ -562,7 +562,8 @@ proj_body = f"""
 <div class="card vars"><label>Votre port SSH/SFTP (22xxx)<input data-var="ssh" placeholder="ex : 22042"></label><label>Votre port web (80xx)<input data-var="http" placeholder="ex : 8042"></label></div>
 <div class="callout info"><strong>Que veulent dire les « xx » ?</strong> Ce sont les chiffres de <em>votre numéro de serveur</em> (vous le trouvez dans le mail reçu). Exemple avec le serveur n°&nbsp;<strong>42</strong> : conteneur <code>etu042</code> · port SSH/SFTP <code>22042</code> · port web <code>8042</code> (donc <code>http://10.192.12.11:8042/</code>). Avec un autre numéro, les chiffres changent : <strong>recopiez toujours les valeurs de votre mail</strong>, pas celles de l'exemple.</div>
 <h3>Se connecter en [[SSH]]</h3>
-<p>Depuis un terminal : saisissez votre mot de passe quand il est demandé. <strong>Aucun caractère ne s'affiche pendant la saisie, c'est normal.</strong></p>
+<div class="callout"><p><strong>Où taper cette commande ?</strong> Dans un <strong>[[terminal]] ouvert sur la machine virtuelle R192</strong> (pas sur votre ordinateur personnel : les serveurs ne sont accessibles que depuis le réseau <code>10.192</code>). Pour ouvrir le terminal d'Ubuntu : <span class="kbd">Ctrl</span>+<span class="kbd">Alt</span>+<span class="kbd">T</span>, ou cherchez « Terminal » dans le menu <em>Activités</em>. FileZilla se lance de la même façon, sur la VM.</p></div>
+<p>Saisissez votre mot de passe quand il est demandé. <strong>Aucun caractère ne s'affiche pendant la saisie, c'est normal.</strong></p>
 {term(["$ ssh -p {ssh} etudiant@10.192.12.11","etudiant@10.192.12.11's password: ","Welcome to Ubuntu 22.04 LTS","etudiant@etu0xx:~$ "])}
 <div class="callout"><strong>À retenir :</strong> utilisez uniquement votre port SSH/SFTP et votre port web · ne partagez pas votre mot de passe · votre site est dans <code>/var/www/html</code> · la base est accessible via <code>10.192.12.11</code>.</div></section>
 
