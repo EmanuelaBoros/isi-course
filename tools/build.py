@@ -36,11 +36,12 @@ GL = {
  "Apache": "Le logiciel qui transforme un ordinateur en serveur web : il envoie vos pages aux navigateurs.",
  "IP": "Adresse d'une machine sur un réseau, par exemple 10.192.12.11.",
  "conteneur": "Un mini-ordinateur virtuel isolé sur le serveur. Chaque étudiant a le sien.",
+ "empreinte": "Une suite de caractères (SHA256:…) qui identifie un serveur, comme sa signature. Elle permet de vérifier que vous vous connectez bien au bon serveur.",
  "terminal": "Une fenêtre où l'on tape des commandes au clavier au lieu de cliquer.",
  "Live Server": "Une extension de VS Code qui ouvre votre page dans le navigateur et la recharge à chaque enregistrement.",
 }
 LEX_TP = ["HTML","CSS","JavaScript","balise","attribut","id","classe","enfant direct","front","back","JSON","base de données","table","requête SQL","clé primaire","clé étrangère","jointure","console","defer","formulaire","Live Server"]
-LEX_PJ = ["serveur","conteneur","IP","port","HTTP","SSH","SFTP","Apache","terminal","front","back","PHP","base de données","requête SQL","jointure","console","defer"]
+LEX_PJ = ["serveur","conteneur","IP","port","HTTP","SSH","SFTP","empreinte","Apache","terminal","front","back","PHP","base de données","requête SQL","jointure","console","defer"]
 
 def gloss(h):
     def f(m):
@@ -528,7 +529,7 @@ proj_body = f"""
 <li>Démarrez une machine virtuelle <strong>R192</strong> (login <code>tpuser</code>, mot de passe <code>tpuser</code>).</li>
 <li>Dans son navigateur, ouvrez <a href="http://10.192.12.11:8443/">http://10.192.12.11:8443/</a>.</li>
 <li>Saisissez votre <strong>adresse mail étudiante</strong>.</li>
-<li><strong>Notez ce que vous recevez par mail</strong> : votre numéro de serveur, votre mot de passe, votre port SSH et votre port web.</li></ol>
+<li><strong>Gardez le mail ouvert</strong> : il contient votre conteneur (<code>etu0xx</code>), votre mot de passe, la commande <code>ssh</code> toute prête et l'adresse de votre site.</li></ol>
 <p>Détails et tableau d'exemple : <a href="#serveur">section 1 · Votre serveur</a>.</p></div>
 
 <div class="callout err"><strong>Machines virtuelles :</strong> utilisez « <strong>ULR – Ubuntu 22.04 – R.192</strong> » (login <code>tpuser</code>, mot de passe <code>tpuser</code>). <strong>Seuls vos serveurs sont pérennes : les VM R192 sont réinitialisées à chaque déconnexion !</strong> Ne gardez rien d'important dessus.</div>
@@ -557,21 +558,28 @@ proj_body = f"""
 {pas([("Allumer une machine virtuelle R192", "Démarrez une machine « <strong>ULR – Ubuntu 22.04 – R.192</strong> » (login <code>tpuser</code>, mot de passe <code>tpuser</code>). Seule cette machine peut accéder à l'adresse suivante.", None),
       ("Ouvrir la page des serveurs", "Dans le navigateur de la VM, ouvrez <a href=\"http://10.192.12.11:8443/\">http://10.192.12.11:8443/</a>.", None),
       ("Donner votre adresse mail étudiante", "Saisissez votre adresse mail étudiante : vous recevez <strong>par mail</strong> vos informations de connexion.", "Pas de mail au bout de quelques minutes ? Vérifiez vos courriers indésirables, puis demandez à l'enseignant."),
-      ("Noter les informations reçues", "Recopiez-les dans les cases ci-dessous (elles ne quittent pas votre navigateur) : le numéro de votre serveur, votre mot de passe et vos deux ports.", None)])}
-<div class="card"><div class="lbl">Ce que le mail doit vous donner</div>
-<table class="t"><thead><tr><th>Information</th><th>Exemple (serveur n° 42)</th><th>Sert à</th></tr></thead><tbody>
-<tr><td>Votre serveur</td><td><code>etu042</code></td><td>savoir de quel serveur il s'agit</td></tr>
-<tr><td>Votre login</td><td><code>etudiant</code></td><td>se connecter (SSH, SFTP)</td></tr>
-<tr><td>Votre mot de passe</td><td><em>personnel</em></td><td>se connecter (SSH, SFTP)</td></tr>
-<tr><td>Votre port SSH/SFTP</td><td><code>22042</code></td><td>commande <code>ssh</code> et FileZilla</td></tr>
-<tr><td>Votre port web</td><td><code>8042</code></td><td>ouvrir votre site dans le navigateur</td></tr></tbody></table></div>
+      ("Garder le mail ouvert", "Il contient tout ce qu'il faut : conteneur, mot de passe, commande <code>ssh</code> à copier, port FileZilla, adresse du site. Gardez-le <strong>privé</strong>. Vous pouvez aussi recopier vos ports dans les cases ci-dessous pour personnaliser les commandes de cette page (elles ne quittent pas votre navigateur).", None)])}
+<div class="card"><div class="lbl">Ce que contient le mail de l'enseignant</div>
+<table class="t"><thead><tr><th>Dans le mail</th><th>Exemple (serveur n° 42)</th><th>Sert à</th></tr></thead><tbody>
+<tr><td><code>Conteneur</code></td><td><code>etu042</code></td><td>savoir de quel serveur il s'agit</td></tr>
+<tr><td><code>Hôte</code></td><td><code>10.192.12.11</code></td><td>l'adresse du serveur (la même pour tous)</td></tr>
+<tr><td><code>Login</code></td><td><code>etudiant</code></td><td>se connecter (le même pour tous)</td></tr>
+<tr><td><code>Mot de passe SSH/SFTP</code></td><td><em>personnel</em></td><td>se connecter en SSH et avec FileZilla</td></tr>
+<tr><td><code>Connexion SSH</code></td><td><code>ssh -p 22042 etudiant@10.192.12.11</code></td><td>la commande <strong>toute prête</strong> : copiez-la dans le terminal</td></tr>
+<tr><td><code>Port</code> (FileZilla)</td><td><code>22042</code></td><td>le même port que pour SSH</td></tr>
+<tr><td><code>Dossier distant</code></td><td><code>/var/www/html</code></td><td>où déposer votre site</td></tr>
+<tr><td><code>Empreinte SSH ED25519</code></td><td><code>SHA256:…</code></td><td>vérifier le serveur à la première connexion</td></tr>
+<tr><td><code>Votre site HTTP</code></td><td><code>http://10.192.12.11:8042/</code></td><td>l'adresse de votre site (voir ci-dessous)</td></tr></tbody></table></div>
+<div class="callout"><p><strong>Deux choses à savoir.</strong> L'adresse de votre site <strong>ne répond pas encore</strong> : elle fonctionnera seulement après l'installation d'Apache (étape 2). Et le mot de passe du mail est celui attribué par l'enseignant : si vous l'avez changé vous-même, c'est le vôtre qui compte.</p></div>
 <div class="callout info"><p>Le numéro (ici 42) est <strong>le vôtre</strong> : il remplace les « xx » partout dans ce guide. Si une information manque dans votre mail, demandez-la à l'enseignant avant de continuer.</p></div>
 <div class="card vars"><label>Votre port SSH/SFTP (22xxx)<input data-var="ssh" placeholder="ex : 22042"></label><label>Votre port web (80xx)<input data-var="http" placeholder="ex : 8042"></label></div>
 <div class="callout info"><strong>Que veulent dire les « xx » ?</strong> Ce sont les chiffres de <em>votre numéro de serveur</em> (vous le trouvez dans le mail reçu). Exemple avec le serveur n°&nbsp;<strong>42</strong> : conteneur <code>etu042</code> · port SSH/SFTP <code>22042</code> · port web <code>8042</code> (donc <code>http://10.192.12.11:8042/</code>). Avec un autre numéro, les chiffres changent : <strong>recopiez toujours les valeurs de votre mail</strong>, pas celles de l'exemple.</div>
 <h3>Se connecter en [[SSH]]</h3>
 <div class="callout"><p><strong>Où taper cette commande ?</strong> Dans un <strong>[[terminal]] ouvert sur la machine virtuelle R192</strong> (pas sur votre ordinateur personnel : les serveurs ne sont accessibles que depuis le réseau <code>10.192</code>). Pour ouvrir le terminal d'Ubuntu : <span class="kbd">Ctrl</span>+<span class="kbd">Alt</span>+<span class="kbd">T</span>, ou cherchez « Terminal » dans le menu <em>Activités</em>. FileZilla se lance de la même façon, sur la VM.</p></div>
 <p>Saisissez votre mot de passe quand il est demandé. <strong>Aucun caractère ne s'affiche pendant la saisie, c'est normal.</strong></p>
-{term(["$ ssh -p {ssh} etudiant@10.192.12.11","etudiant@10.192.12.11's password: ","Welcome to Ubuntu 22.04 LTS","etudiant@etu0xx:~$ "])}
+{term(["$ ssh -p {ssh} etudiant@10.192.12.11","The authenticity of host '[10.192.12.11]:{ssh}' can't be established.","ED25519 key fingerprint is SHA256:xxxxxxxxxxxx","Are you sure you want to continue connecting (yes/no/[fingerprint])? yes","etudiant@10.192.12.11's password: ","Welcome to Ubuntu 22.04 LTS","etudiant@etu0xx:~$ "])}
+<div class="callout info"><p><strong>Première connexion : l'[[empreinte]].</strong> La toute première fois, <code>ssh</code> vous demande de confirmer le serveur et affiche son <em>empreinte</em> (<code>SHA256:…</code>). Comparez-la avec la ligne « Empreinte SSH ED25519 » de votre mail : si elles sont identiques, répondez <code>yes</code>. Si elles sont différentes, ne continuez pas et prévenez l'enseignant. FileZilla pose la même question dans une fenêtre.</p></div>
+<p>Astuce : le mail contient déjà la commande complète (ligne « Connexion SSH »). Vous pouvez la <strong>copier-coller</strong> telle quelle dans le terminal.</p>
 <div class="callout"><strong>À retenir :</strong> utilisez uniquement votre port SSH/SFTP et votre port web · ne partagez pas votre mot de passe · votre site est dans <code>/var/www/html</code> · la base est accessible via <code>10.192.12.11</code>.</div></section>
 
 <section class="step rv" id="apache"><h2>2 · Installer votre serveur web (Apache)</h2>
