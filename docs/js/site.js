@@ -32,7 +32,7 @@ const store = {
 /* ---------- moving packet between nodes (shared) ---------- */
 function centerOf(box, node) {
   const b = box.getBoundingClientRect(), n = node.getBoundingClientRect();
-  return { x: n.left - b.left + n.width / 2, y: n.top - b.top + n.height / 2 };
+  return { x: n.left - b.left + n.width / 2, y: n.top - b.top + 4 }; // sur le bord haut du bloc, pour ne pas cacher son titre
 }
 async function movePacket(box, packet, name, label, back) {
   const node = $(`[data-node="${name}"]`, box);

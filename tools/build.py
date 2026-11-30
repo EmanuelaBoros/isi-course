@@ -1,0 +1,596 @@
+import html, json, pathlib
+OUT = pathlib.Path(__file__).resolve().parent.parent / "docs"
+E = html.escape
+
+def q(s): return E(s, quote=True)
+
+
+import re
+GL = {
+ "balise": "Un mot entre chevrons, comme <section>, qui dit au navigateur ce qu'est un morceau de la page. Elle s'ouvre (<p>) et se ferme (</p>).",
+ "attribut": "Une information ajoutée dans une balise ouvrante : nom=\"valeur\". Exemple : class=\"menu\".",
+ "id": "Identifiant : un nom UNIQUE donné à un élément (id=\"recherche\"). Une seule fois par page. En CSS : #recherche.",
+ "classe": "Un nom que l'on peut donner à plusieurs éléments (class=\"erreur\"). En CSS : .erreur.",
+ "enfant direct": "Un élément placé juste à l'intérieur d'un autre, sans élément intermédiaire. <header> dans <body> : enfant direct. <header> dans <main> dans <body> : plus un enfant direct de body.",
+ "front": "La partie qui s'exécute dans VOTRE navigateur : la page (HTML, CSS) et le JavaScript.",
+ "back": "La partie qui s'exécute sur le SERVEUR : le PHP et la base de données. Vous ne la voyez pas.",
+ "JSON": "Un format texte pour échanger des données entre programmes, par exemple {\"nom\": \"Pikachu\", \"niveau\": 12}.",
+ "requête SQL": "Une phrase en langage SQL qui demande quelque chose à la base de données, par exemple SELECT * FROM ma_table.",
+ "base de données": "Un grand classeur organisé en tables (comme des feuilles de tableur) où sont rangées les informations.",
+ "table": "Dans une base de données : un tableau avec des colonnes (nom, ville...) et une ligne par élément.",
+ "jointure": "Une façon de relier deux tables grâce à une colonne qui les relie (JOIN ... ON ...).",
+ "clé primaire": "La colonne (souvent id) qui identifie chaque ligne d'une table de façon unique.",
+ "clé étrangère": "Une colonne qui contient l'id d'une ligne d'une AUTRE table. C'est le lien entre deux tables.",
+ "console": "La fenêtre des outils de développement du navigateur (F12) où le programme écrit ses messages et ses erreurs.",
+ "defer": "Attribut du <script> : « attends que toute la page soit chargée avant de m'exécuter ».",
+ "formulaire": "La balise <form> : une zone avec des champs et un bouton pour envoyer une information.",
+ "HTML": "Le langage qui décrit la STRUCTURE d'une page : titres, paragraphes, formulaires...",
+ "CSS": "Le langage qui décrit l'APPARENCE d'une page : couleurs, tailles, positions.",
+ "JavaScript": "Le langage de programmation qui s'exécute dans le navigateur et rend la page interactive.",
+ "PHP": "Un langage de programmation qui s'exécute sur le serveur, ici pour interroger la base de données.",
+ "serveur": "Un ordinateur toujours allumé qui répond aux demandes des autres (envoyer une page, une donnée...).",
+ "HTTP": "Le protocole (les règles) utilisé par le navigateur et les serveurs web pour s'échanger des pages.",
+ "port": "Un numéro de « porte » sur un serveur. Chaque service écoute sur son port : un pour SSH, un pour le web.",
+ "SSH": "Un moyen de se connecter à un serveur à distance et de taper des commandes dessus, de façon sécurisée.",
+ "SFTP": "Un moyen d'envoyer des fichiers vers un serveur de façon sécurisée (par exemple avec FileZilla).",
+ "Apache": "Le logiciel qui transforme un ordinateur en serveur web : il envoie vos pages aux navigateurs.",
+ "IP": "Adresse d'une machine sur un réseau, par exemple 10.192.12.11.",
+ "conteneur": "Un mini-ordinateur virtuel isolé sur le serveur. Chaque étudiant a le sien.",
+ "terminal": "Une fenêtre où l'on tape des commandes au clavier au lieu de cliquer.",
+ "Live Server": "Une extension de VS Code qui ouvre votre page dans le navigateur et la recharge à chaque enregistrement.",
+}
+LEX_TP = ["HTML","CSS","JavaScript","balise","attribut","id","classe","enfant direct","front","back","JSON","base de données","table","requête SQL","clé primaire","clé étrangère","jointure","console","defer","formulaire","Live Server"]
+LEX_PJ = ["serveur","conteneur","IP","port","HTTP","SSH","SFTP","Apache","terminal","front","back","PHP","base de données","requête SQL","jointure","console","defer"]
+
+def gloss(h):
+    def f(m):
+        key, disp = m.group(1), m.group(2) or m.group(1)
+        return f'<span class="gl" tabindex="0" data-def="{q(GL[key])}">{disp}</span>'
+    return re.sub(r"\[\[([^\]|]+)(?:\|([^\]]+))?\]\]", f, h)
+
+def lexique(keys):
+    dl = "".join(f"<dt>{E(k)}</dt><dd>{E(GL[k])}</dd>" for k in keys)
+    return f'<section class="step rv" id="lexique"><h2>Lexique</h2><p class="lead">Tous les mots difficiles de cette page. Dans le texte, ils sont soulignés en pointillés : passez la souris dessus (ou touchez-les) pour lire leur définition.</p><div class="card"><dl class="lexique">{dl}</dl></div></section>'
+
+def pas(items):
+    out = ""
+    for title, text, hint in items:
+        h = f'<details class="hint"><summary>Un coup de pouce</summary><div class="in">{hint}</div></details>' if hint else ""
+        out += f"<li><h4>{title}</h4><p>{text}</p>{h}</li>"
+    return f'<ol class="pas">{out}</ol>'
+
+def box(kind, body):
+    return f'<div class="callout {kind}">{body}</div>'
+
+def stuck():
+    return box("stuck", '<ol><li>Ouvrez la <strong>console</strong> (<span class="kbd">F12</span>) et rechargez la page.</li><li>Lisez le <strong>premier</strong> message rouge, en entier : il dit quel élément manque ou est mal nommé.</li><li>Comparez avec le cahier des charges, <strong>lettre par lettre</strong> (majuscules, accents, tirets).</li><li>Avez-vous <strong>enregistré</strong> (<span class="kbd">Ctrl</span>+<span class="kbd">S</span>) puis <strong>rechargé</strong> (<span class="kbd">F5</span>) ?</li><li>Toujours bloqué(e) ? Appelez l\'enseignant en montrant <em>le message de la console</em> : c\'est la première chose qu\'il vous demandera.</li></ol>')
+
+def anat_html():
+    return '<div class="anat-wrap"><div class="anat"><span class="a1" data-l="balise ouvrante">&lt;section</span> <span class="a2" data-l="nom de l\'attribut">id</span>=<span class="a3" data-l="valeur">"recherche"</span><span class="a1">&gt;</span><span class="a4" data-l="contenu">du texte, ou d\'autres balises</span><span class="a1" data-l="balise fermante">&lt;/section&gt;</span></div></div>'
+
+def css_anat():
+    return '<div class="anat-wrap"><div class="anat"><span class="a1" data-l="sélecteur : QUI ?">header</span> {<span class="a2" data-l="propriété : QUOI changer ?"> background</span>: <span class="a3" data-l="valeur : COMMENT ?">tomato</span>; }</div></div>'
+
+def page(title, body, active, side=""):
+    nav = [("index.html", "Accueil"), ("tp-pokemons.html", "TP Pokémons"), ("tp-autoecole.html", "TP Auto-école"), ("projet.html", "Projet")]
+    links = "".join(f'<a href="{h}"{" class=on" if h == active else ""}>{t}</a>' for h, t in nav)
+    return f"""<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{E(title)} · ISI L1 · La Rochelle Université</title>
+<meta name="description" content="Introduction aux Systèmes Informatiques : comprendre pas à pas ce qu'il faut faire dans les TP et le projet, avec des animations.">
+<link rel="stylesheet" href="css/site.css">
+<script src="js/site.js" defer></script>
+</head>
+<body>
+<div id="progress"></div>
+<header class="topbar"><div class="in"><a class="brand" href="index.html"> ISI · L1</a><nav>{links}</nav></div></header>
+{gloss(body)}
+<footer class="site"><div class="wrap">Introduction aux Systèmes Informatiques · L1 Informatique · La Rochelle Université<br>Site réalisé par Emanuela Boros · les sujets officiels (PDF) restent la référence.</div></footer>
+</body>
+</html>
+"""
+
+def flow(dbname, dblabel):
+    steps = [
+        (1, "page", "js", "Vous saisissez une requête SQL et cliquez sur « Exécuter »", "① Votre page → le programme JS récupère la requête"),
+        (2, "js", "php", "Le programme JS envoie la requête au programme PHP du serveur", "② Requête HTTP (POST) vers le serveur"),
+        (3, "php", "db", "Le programme PHP interroge la base de données", "③ PHP pose la question à la base"),
+        (4, "db", "php", "La base renvoie le résultat au PHP", "④ La base répond"),
+        (5, "php", "js", "Le PHP transmet le résultat au JS, au format JSON", "⑤ Réponse HTTP au format JSON"),
+        (6, "js", "page", "Le JS exploite le résultat et l'affiche dans votre page", "⑥ Le JS construit le tableau dans votre page"),
+    ]
+    lis = "".join(f'<li data-n="{n}" data-from="{a}" data-to="{b}" data-cap="{q(cap)}"><span class="n">{n}</span><span>{E(t)}</span></li>' for n, a, b, t, cap in steps)
+    return f"""<div class="card"><div class="flow" data-flow>
+<div class="nodes">
+<div class="node mine" data-node="page"><b>index.html</b><small>votre page</small></div>
+<div class="node" data-node="js"><b>js/script.js</b><small>fourni</small></div>
+<div class="node" data-node="php"><b>Programme PHP</b><small>sur le serveur · fourni</small></div>
+<div class="node" data-node="db"><b>Base MariaDB</b><small>{E(dblabel)}</small></div>
+</div><div class="packet">1</div></div>
+<p class="caption">&nbsp;</p>
+<ol class="steps">{lis}</ol>
+<div class="controls"><button class="btn play">▶ Lire l'animation</button><button class="btn ghost next">Étape suivante →</button><span class="chip">Orange : la requête part · Vert : la réponse revient</span></div></div>"""
+
+def lines_html(lines):
+    return "".join(f'<div class="ln miss" data-req="{r}">{E(t)}</div>' for t, r in lines)
+
+def builder(prefix, reqs, lines):
+    items = "".join(f'<li><label><input type="checkbox" data-req="{i}" data-msg="{q(m)}"><span>{t}</span></label></li>' for i, t, m in reqs)
+    return f"""<div class="builder" data-prefix="{E(prefix)}">
+<div><ul class="reqs">{items}</ul>
+<div class="controls"><button class="btn sm all">Tout cocher</button><button class="btn sm ghost none">Tout décocher</button></div></div>
+<div><div class="skel">{lines_html(lines)}</div>
+<div class="console"><header><span>Éléments</span><b>Console</b><span>Réseau</span></header><div class="out"></div></div></div></div>"""
+
+def todo(id_, items):
+    li = "".join(f'<li><label><input type="checkbox"><span>{t}</span></label></li>' for t in items)
+    return f'<div><div><span class="chip">Avancement : <span class="pc"></span></span></div><div class="bar"><i></i></div><ul class="todo-list" id="{id_}">{li}</ul></div>'
+
+def join_demo(fk, pk, L, R, lcols, rcols, lname, rname):
+    def rows(data, cols, kidx):
+        out = ""
+        for r in data:
+            tds = "".join(f"<td>{E(str(c))}</td>" for c in r)
+            show = "".join(f"<td>{E(str(r[i]))}</td>" for i in cols)
+            out += f'<tr data-k="{r[kidx]}" data-out="{q(show)}">{tds}</tr>'
+        return out
+    lh = "".join(f"<th>{c}</th>" for c in L[0])
+    return None
+
+def table_html(name, head, data, cols, kidx, attr):
+    ths = "".join(f"<th>{E(h)}</th>" for h in head)
+    rows = ""
+    for r in data:
+        tds = "".join(f"<td>{E(str(c))}</td>" for c in r)
+        show = "".join(f"<td>{E(str(r[i]))}</td>" for i in cols)
+        rows += f'<tr data-k="{r[kidx]}" data-out="{q(show)}">{tds}</tr>'
+    return f'<div><div class="lbl">{E(name)}</div><table class="t" {attr}><thead><tr>{ths}</tr></thead><tbody>{rows}</tbody></table></div>'
+
+def joindemo(fk, pk, lt, rt, outhead):
+    oh = "".join(f"<th>{E(h)}</th>" for h in outhead)
+    return f"""<div class="card joindemo" data-fk="{E(fk)}" data-pk="{E(pk)}">
+<div class="grid2">{lt}{rt}</div>
+<div style="margin-top:1rem"><div class="lbl">Résultat de la jointure</div>
+<table class="t" data-out><thead><tr>{oh}</tr></thead><tbody></tbody></table></div>
+<div class="controls"><button class="btn run">▶ Voir la jointure en action</button><span class="caption"> </span></div></div>"""
+
+def schema(tables):
+    out = ""
+    for name, cols in tables:
+        lis = ""
+        for c, kind, note in cols:
+            lis += f'<li class="{kind}"><span>{E(c)}</span><em>{E(note)}</em></li>'
+        out += f'<div class="tbl"><h4>{E(name)}</h4><ul>{lis}</ul></div>'
+    return f'<div class="schema">{out}</div>'
+
+def csslab(rows_data, hdr, cols, msg, toggles):
+    ths = "".join(f"<th>{c}</th>" for c in cols)
+    trs = "".join("<tr>" + "".join(f"<td>{E(c)}</td>" for c in r) + "</tr>" for r in rows_data)
+    tg = "".join(f'<label class="chk"><input type="checkbox" data-cls="{c}" data-css="{q(css)}"> <span>{E(t)}</span></label>' for c, t, css in toggles)
+    return f"""<div class="lab"><div>
+<div class="toggles">{tg}</div>
+<pre class="csscode"></pre></div>
+<div class="mini"><div class="scroll">
+<div class="m-header">{E(hdr)}</div>
+<div class="m-form"><input placeholder="requête…" aria-label="requête"><button>Exécuter</button></div>
+<div class="m-err">{E(msg)}</div>
+<table><thead><tr>{ths}</tr></thead><tbody>{trs}</tbody></table>
+<div class="m-footer">© pied de page</div></div></div></div>"""
+
+def deferdemo():
+    return """<div class="card deferdemo"><div class="defer-stage">
+<label class="switch"><input type="checkbox"> Ajouter l'attribut <code>defer</code></label>
+<div class="timeline"><div class="cursor"></div></div>
+<p class="caption">&nbsp;</p>
+<div class="console"><header><b>Console</b></header><div class="out"></div></div>
+<div class="controls"><button class="btn ghost play">↻ Rejouer</button></div></div></div>"""
+
+def qdemo(opts):
+    return f"""<div class="card qdemo"><span class="lbl">Ce que voit l'utilisateur</span>
+<select aria-label="Choix de requête"></select>
+<div class="qflow"><div><span class="lbl">Requête envoyée (invisible)</span><pre class="qsql" style="margin-top:.4rem"></pre></div><div class="arrow">➜</div><div class="qres"></div></div>
+<script type="application/json">{json.dumps(opts, ensure_ascii=False)}</script></div>"""
+
+def hero(kicker, title, lead, chips, extra=""):
+    c = "".join(f'<span class="chip">{t}</span>' for t in chips)
+    return f'<div class="wrap hero"><div class="kicker">{kicker}</div><h1>{title}</h1><p class="lead">{lead}</p><div class="chips">{c}</div>{extra}</div>'
+
+# ------------------------------------------------------------------ TP pages
+TPS = {
+ "pokemons": dict(
+   file="tp-pokemons.html", name="Ligue Pokémon", emoji="", prefix="Pokémons", db="prodrigu · Pokémons", dir="pokemons", url="https://prodrigu.lpmiaw.univ-lr.fr/ISI/pokemons/public/api/query",
+   pdf="sujets/sujet-pokemons.pdf", who="le responsable de la ligue", who_a="au responsable de la ligue", test="SELECT * FROM pok_dresseurs",
+   tables=[("pok_especes", [("id","pk","clé"),("nom","",""),("type1","",""),("type2","","NULL si 1 seul type"),("pv_base","",""),("attaque_base","","")]),
+           ("pok_dresseurs", [("id","pk","clé"),("nom","",""),("ville","",""),("badges","","")]),
+           ("pok_pokemons", [("id","pk","clé"),("surnom","",""),("niveau","",""),("espece_id","fk","→ pok_especes.id"),("dresseur_id","fk","→ pok_dresseurs.id")]),
+           ("pok_combats", [("id","pk","clé"),("vainqueur_id","fk","→ pok_pokemons.id"),("perdant_id","fk","→ pok_pokemons.id"),("date_combat","","")])],
+   counts="12 espèces, 4 dresseurs, 9 Pokémons et leurs combats",
+   join=dict(fk="pok_pokemons.espece_id", pk="pok_especes.id", sql="JOIN pok_especes ON pok_especes.id = pok_pokemons.espece_id",
+      L=("pok_pokemons", ["id","surnom","niveau","espece_id"], [(1,"Sparky",12,3),(2,"Flamme",20,1),(3,"Bulle",15,2)], [1,2], 3),
+      R=("pok_especes", ["id","nom","type1"], [(1,"Salamèche","Feu"),(2,"Carapuce","Eau"),(3,"Pikachu","Électrik")], [1,2], 0),
+      out=["surnom","niveau","nom (espèce)","type1"]),
+   reqs=[("defer","Script lié dans le <code>&lt;head&gt;</code> avec <code>defer</code>","Script non lié correctement (attribut defer manquant dans le head)"),
+         ("header","Un <code>&lt;header&gt;</code>, enfant direct de <code>&lt;body&gt;</code>","Balise <header> introuvable"),
+         ("main","Un <code>&lt;main&gt;</code>, enfant direct de <code>&lt;body&gt;</code>","Balise <main> introuvable"),
+         ("aside","Un <code>&lt;aside class=\"messagesErreur\"&gt;</code> vide, enfant direct de <code>&lt;body&gt;</code>","Élément introuvable : aside.messagesErreur"),
+         ("footer","Un <code>&lt;footer&gt;</code>, enfant direct de <code>&lt;body&gt;</code>","Balise <footer> introuvable"),
+         ("recherche","Dans <code>main</code> : <code>&lt;section id=\"recherche\"&gt;</code>","Élément introuvable : section#recherche"),
+         ("form","Dans cette section : un <code>&lt;form class=\"formulaireRequete\"&gt;</code>","Élément introuvable : form.formulaireRequete"),
+         ("input","Dans le formulaire : un champ texte avec <code>name=\"requeteSQL\"</code>","Champ introuvable : [name=requeteSQL]"),
+         ("button","Dans le formulaire : <code>&lt;button type=\"submit\"&gt;</code>","Bouton d'envoi introuvable : button[type=submit]"),
+         ("resultats","Dans <code>main</code> : <code>&lt;section id=\"resultats\"&gt;</code> (vide !)","Élément introuvable : section#resultats")],
+   lines=[("<head>","defer"),('  <script src="js/script.js" defer></script>',"defer"),("</head>","defer"),("<body>",""),
+          ("  <header> … </header>","header"),("  <main>","main"),('    <section id="recherche">',"main recherche"),
+          ('      <form class="formulaireRequete">',"main recherche form"),('        <input type="text" name="requeteSQL">',"main recherche form input"),
+          ('        <button type="submit">Exécuter</button>',"main recherche form button"),("      </form>","main recherche form"),("    </section>","main recherche"),
+          ('    <section id="resultats"></section>',"main resultats"),("  </main>","main"),
+          ('  <aside class="messagesErreur"></aside>',"aside"),("  <footer> … </footer>","footer"),("</body>","")],
+   css=dict(hdr=" Ligue Pokémon", cols=["Nom","Type","PV"], msg="Erreur : table inconnue",
+      rows=[("Pikachu","Électrik","35"),("Salamèche","Feu","39"),("Carapuce","Eau","44"),("Bulbizarre","Plante","45"),("Roucool","Vol","40"),("Rattata","Normal","30"),("Abra","Psy","25"),("Machoc","Combat","70"),("Nidoran","Poison","46"),("Évoli","Normal","55"),("Ronflex","Normal","160"),("Mewtwo","Psy","106")],
+      toggles=[("fixhead","En-tête fixé en haut (reste visible quand on défile)","header {\n  position: fixed;\n  top: 0; left: 0; right: 0;\n}\nmain { padding-top: 4rem; /* ne pas cacher le début ! */ }"),
+               ("round","Champ de saisie et bouton à coins arrondis","input, button {\n  border-radius: 14px;\n}"),
+               ("zebra","Lignes alternées + ligne survolée en évidence","tbody tr:nth-child(even) { background: #eef0ff; }\ntbody tr:hover { background: #ffe9a8; }"),
+               ("errbox","Messages d'erreur dans un encadré (bordure + fond différents)",".messagesErreur {\n  border: 2px solid #dc2626;\n  background: #fee2e2;\n}")]),
+   qopts=[dict(label="Voir tous les dresseurs (exemple du sujet)", sql="SELECT * FROM pok_dresseurs", kind="ok", res="✔ Le serveur renvoie les lignes en JSON → le JS construit le tableau dans <code>#resultats</code>."),
+          dict(label="Une table qui n'existe pas", sql="SELECT * FROM pok_inconnue", kind="err", res="✖ La base refuse → le message d'erreur s'écrit dans <code>aside.messagesErreur</code>."),
+          dict(label="Tentative de suppression", sql="DELETE FROM pok_dresseurs", kind="err", res="✖ Le serveur refuse (modification interdite) → message dans <code>aside.messagesErreur</code>.")],
+   plus=["Ajouter d'autres requêtes : les Pokémons d'un dresseur donné, les espèces qu'aucun dresseur ne possède, le nombre total de badges des dresseurs de chaque ville.",
+         "Regrouper les choix de la liste par thème (espèces, dresseurs, Pokémons).",
+         "Vérifier votre page avec le validateur HTML du W3C : <a href=\"https://validator.w3.org/\">validator.w3.org</a>."],
+   dd=dict(wheres="Espèces de type Feu"), ),
+ "autoecole": dict(
+   file="tp-autoecole.html", name="Auto-école", emoji="", prefix="Auto-école", db="prodrigu · auto-école", dir="autoecole", url="https://prodrigu.lpmiaw.univ-lr.fr/ISI/autoecole/public/api/query",
+   pdf="sujets/sujet-autoecole.pdf", who="la secrétaire de l'auto-école", who_a="à la secrétaire de l'auto-école", test="SELECT * FROM moniteurs",
+   tables=[("eleves", [("id","pk","clé"),("nom","",""),("prenom","",""),("ville","",""),("adresse","","")]),
+           ("moniteurs", [("id","pk","clé"),("nom","",""),("prenom","","")]),
+           ("cours", [("eleve","fk","→ eleves.id"),("moniteur","fk","→ moniteurs.id"),("date","",""),("heure","",""),("duree","","en minutes")])],
+   counts="50 élèves, 3 moniteurs et 80 cours de conduite",
+   join=dict(fk="cours.eleve", pk="eleves.id", sql="JOIN eleves ON eleves.id = cours.eleve",
+      L=("cours", ["eleve","moniteur","date","duree"], [(2,1,"02/03",60),(1,3,"03/03",90),(2,2,"05/03",60)], [2,3], 0),
+      R=("eleves", ["id","nom","prenom","ville"], [(1,"Martin","Léa","Angers"),(2,"Durand","Hugo","La Rochelle")], [1,2], 0),
+      out=["date","duree","nom","prenom"]),
+   reqs=[("defer","Script lié dans le <code>&lt;head&gt;</code> avec <code>defer</code>","Script non lié correctement (attribut defer manquant dans le head)"),
+         ("header","Un <code>&lt;header&gt;</code>, enfant direct de <code>&lt;body&gt;</code>","Balise <header> introuvable"),
+         ("main","Un <code>&lt;main&gt;</code>, enfant direct de <code>&lt;body&gt;</code>","Balise <main> introuvable"),
+         ("footer","Un <code>&lt;footer&gt;</code>, enfant direct de <code>&lt;body&gt;</code>","Balise <footer> introuvable"),
+         ("saisie","Dans <code>main</code> : <code>&lt;section class=\"saisieRequete\"&gt;</code>","Élément introuvable : section.saisieRequete"),
+         ("form","Dans cette section : <code>&lt;form id=\"formRequete\"&gt;</code>","Élément introuvable : form#formRequete"),
+         ("input","Dans le formulaire : un champ texte avec <code>name=\"requete\"</code>","Champ introuvable : [name=requete]"),
+         ("button","Dans le formulaire : <code>&lt;button type=\"submit\"&gt;</code>","Bouton d'envoi introuvable : button[type=submit]"),
+         ("err","Dans <code>main</code> : <code>&lt;section class=\"affichageDesErreurs\"&gt;</code> (vide !)","Élément introuvable : section.affichageDesErreurs"),
+         ("bd","Dans <code>main</code> : <code>&lt;section class=\"affichageBD\"&gt;</code> (vide !)","Élément introuvable : section.affichageBD")],
+   lines=[("<head>","defer"),('  <script src="js/script.js" defer></script>',"defer"),("</head>","defer"),("<body>",""),
+          ("  <header> … </header>","header"),("  <main>","main"),('    <section class="saisieRequete">',"main saisie"),
+          ('      <form id="formRequete">',"main saisie form"),('        <input type="text" name="requete">',"main saisie form input"),
+          ('        <button type="submit">Exécuter</button>',"main saisie form button"),("      </form>","main saisie form"),("    </section>","main saisie"),
+          ('    <section class="affichageDesErreurs"></section>',"main err"),('    <section class="affichageBD"></section>',"main bd"),("  </main>","main"),
+          ("  <footer> … </footer>","footer"),("</body>","")],
+   css=dict(hdr=" Auto-école", cols=["Élève","Ville","Durée"], msg="Erreur : table inconnue",
+      rows=[("Léa Martin","Angers","60"),("Hugo Durand","La Rochelle","90"),("Inès Petit","Niort","60"),("Tom Roux","Angers","120"),("Zoé Blanc","Rochefort","60"),("Noah Faure","La Rochelle","90"),("Lina Morel","Niort","60"),("Eli Girard","Angers","60"),("Mia Bonnet","Surgères","90"),("Léo Dupont","La Rochelle","60"),("Ana Lopez","Angers","120"),("Max Simon","Niort","60")],
+      toggles=[("hoverbtn","Le bouton d'envoi change d'apparence au survol","button:hover {\n  background: #4f46e5;\n  color: white;\n}"),
+               ("borders","Les cellules du tableau ont des bordures visibles",".affichageBD td, .affichageBD th {\n  border: 1px solid #888;\n}"),
+               ("errred","Les messages d'erreur s'affichent en rouge",".affichageDesErreurs {\n  color: red;\n}"),
+               ("fixfoot","Pied de page fixé en bas (sans cacher la fin du tableau)","footer {\n  position: fixed;\n  bottom: 0; left: 0; right: 0;\n}\nmain { padding-bottom: 3rem; /* ne pas cacher la fin ! */ }")]),
+   qopts=[dict(label="Voir tous les moniteurs (exemple du sujet)", sql="SELECT * FROM moniteurs", kind="ok", res="✔ Le serveur renvoie les lignes en JSON → le JS construit le tableau dans <code>.affichageBD</code>."),
+          dict(label="Une table qui n'existe pas", sql="SELECT * FROM table_inconnue", kind="err", res="✖ La base refuse → le message d'erreur s'écrit dans <code>.affichageDesErreurs</code>."),
+          dict(label="Tentative de suppression", sql="DELETE FROM eleves", kind="err", res="✖ Le serveur refuse (modification interdite) → message dans <code>.affichageDesErreurs</code>.")],
+   plus=["Ajouter d'autres requêtes : les cours d'un moniteur donné, les élèves qui n'ont encore suivi aucun cours, le nombre d'heures de conduite de chaque élève.",
+         "Regrouper les choix de la liste par thème (élèves, moniteurs, cours).",
+         "Vérifier votre page avec le validateur HTML du W3C : <a href=\"https://validator.w3.org/\">validator.w3.org</a>."]),
+}
+
+
+STEPS = {
+ "pokemons": dict(
+   idx=("recherche","formulaireRequete","requeteSQL"), direct=["header","main","aside","footer"],
+   pas=[("Le squelette de la page", "Dans <code>index.html</code>, écrivez la structure de base : <code>&lt;!DOCTYPE html&gt;</code>, puis <code>html</code> (avec <code>lang=\"fr\"</code>), <code>head</code> (avec <code>meta charset</code> et <code>title</code>) et <code>body</code>.", "Dans VS Code : tapez <code>!</code> puis la touche <span class=\"kbd\">Tab</span>. Le squelette s'écrit tout seul."),
+        ("Les quatre blocs du <code>body</code>", "Ajoutez, <strong>directement dans <code>body</code></strong>, dans cet ordre : un <code>header</code>, un <code>main</code>, un <code>aside</code> et un <code>footer</code>. Donnez à l'<code>aside</code> la classe <code>messagesErreur</code> et laissez-le <strong>vide</strong>.", "Une classe s'écrit dans la balise ouvrante : <code>&lt;aside class=\"…\"&gt;</code>."),
+        ("Les deux sections de <code>main</code>", "Dans <code>main</code>, placez deux <code>section</code> : l'une avec <code>id=\"recherche\"</code>, l'autre avec <code>id=\"resultats\"</code>. La seconde reste <strong>vide</strong> : c'est le programme qui y mettra le tableau.", None),
+        ("Le formulaire dans « recherche »", "Dans la section <code>recherche</code>, créez un <code>form</code> de classe <code>formulaireRequete</code>. Dedans : un champ texte avec <code>name=\"requeteSQL\"</code> et un bouton <code>type=\"submit\"</code>.", "<code>name</code> et <code>id</code> sont deux choses différentes : ici, le sujet demande bien un attribut <strong>name</strong>."),
+        ("Lier le script", "Dans le <code>head</code>, ajoutez <code>&lt;script src=\"js/script.js\" defer&gt;&lt;/script&gt;</code>. Sans <code>defer</code>, rien ne marche (voir plus bas).", None),
+        ("Tester", "Ouvrez la page avec <span class=\"gl\" tabindex=\"0\" data-def=\"Une extension de VS Code qui ouvre votre page dans le navigateur et la recharge à chaque enregistrement.\">Live Server</span>, ouvrez la console (<span class=\"kbd\">F12</span>) et regardez : aucune erreur rouge = c'est bon. Sinon, la console vous dit ce qui manque.", None)],
+   pits=["Écrire <code>Recherche</code> au lieu de <code>recherche</code> : les <strong>majuscules comptent</strong>.", "Mettre <code>header</code> <em>dans</em> <code>main</code> : il doit être enfant <strong>direct</strong> de <code>body</code>.", "Oublier <code>defer</code>, ou écrire le chemin <code>script.js</code> au lieu de <code>js/script.js</code>.", "Écrire du texte dans <code>resultats</code> ou dans l'<code>aside</code> : ils doivent rester <strong>vides</strong>.", "Modifier le fichier mais ne pas recharger la page (<span class=\"kbd\">F5</span>)."]),
+ "autoecole": dict(
+   idx=("formRequete","saisieRequete","requete"), direct=["header","main","footer"],
+   pas=[("Le squelette de la page", "Dans <code>index.html</code>, écrivez la structure de base : <code>&lt;!DOCTYPE html&gt;</code>, puis <code>html</code> (avec <code>lang=\"fr\"</code>), <code>head</code> (avec <code>meta charset</code> et <code>title</code>) et <code>body</code>.", "Dans VS Code : tapez <code>!</code> puis la touche <span class=\"kbd\">Tab</span>. Le squelette s'écrit tout seul."),
+        ("Les trois blocs du <code>body</code>", "Ajoutez, <strong>directement dans <code>body</code></strong>, dans cet ordre : un <code>header</code>, un <code>main</code> et un <code>footer</code>.", None),
+        ("Les trois sections de <code>main</code>", "Dans <code>main</code>, placez trois <code>section</code> : une avec la classe <code>saisieRequete</code> (le formulaire), une avec la classe <code>affichageDesErreurs</code>, une avec la classe <code>affichageBD</code>. Les deux dernières restent <strong>vides</strong>.", "Une classe s'écrit dans la balise ouvrante : <code>&lt;section class=\"…\"&gt;</code>."),
+        ("Le formulaire dans « saisieRequete »", "Dans la section <code>saisieRequete</code>, créez un <code>form</code> avec <code>id=\"formRequete\"</code>. Dedans : un champ texte avec <code>name=\"requete\"</code> et un bouton <code>type=\"submit\"</code>.", "Ici le formulaire a un <strong>id</strong> et le champ un <strong>name</strong> : ce ne sont pas les mêmes attributs."),
+        ("Lier le script", "Dans le <code>head</code>, ajoutez <code>&lt;script src=\"js/script.js\" defer&gt;&lt;/script&gt;</code>. Sans <code>defer</code>, rien ne marche (voir plus bas).", None),
+        ("Tester", "Ouvrez la page avec <span class=\"gl\" tabindex=\"0\" data-def=\"Une extension de VS Code qui ouvre votre page dans le navigateur et la recharge à chaque enregistrement.\">Live Server</span>, ouvrez la console (<span class=\"kbd\">F12</span>) et regardez : aucune erreur rouge = c'est bon. Sinon, la console vous dit ce qui manque.", None)],
+   pits=["Écrire <code>affichageBD</code> en minuscules : les <strong>majuscules comptent</strong>.", "Confondre <code>id</code> et <code>class</code> : le formulaire a un <strong>id</strong>, les sections ont une <strong>classe</strong>.", "Oublier <code>defer</code>, ou écrire le chemin <code>script.js</code> au lieu de <code>js/script.js</code>.", "Écrire du texte dans les sections d'erreurs ou de résultats : elles doivent rester <strong>vides</strong>.", "Modifier le fichier mais ne pas recharger la page (<span class=\"kbd\">F5</span>)."]),
+}
+
+def tp_page(key, t):
+    j = t["join"]; st = STEPS[key]
+    ln, rn = j["L"][0], j["R"][0]
+    lt = table_html(ln, j["L"][1], j["L"][2], j["L"][3], j["L"][4], "data-l")
+    rt = table_html(rn, j["R"][1], j["R"][2], j["R"][3], j["R"][4], "data-r")
+    labelsEx = "Espèces de type Feu" if key == "pokemons" else "Élèves habitant Angers"
+    ex_id, ex_class, ex_name = st["idx"]
+    direct = "".join(f'<div class="d1 y">&lt;{d}&gt; <span style="color:var(--ok)">← enfant direct de body ✔</span></div>' + ('<div class="d2">&lt;section&gt; … ← enfant de main (pas de body)</div>' if d == "main" else "") for d in st["direct"])
+    title = "Interface web d'une ligue Pokémon" if key == "pokemons" else "Interface web d'une auto-école"
+    body = f"""
+{hero("TP · Introduction aux Systèmes Informatiques", title,
+ f"Votre mission : construire <strong>la page web</strong> qui permet {t['who_a']} d'écrire une requête SQL, de l'exécuter et de lire le résultat dans un tableau. Ce guide vous explique <strong>chaque étape</strong>, avec des schémas animés. Vous n'avez rien à savoir avant de commencer.",
+ ["≈ 90 minutes", "HTML · CSS · console", "Page à créer : index.html"], f'<p style="margin-top:1.2rem"><a class="btn" href="#mission">Commencer</a> <a class="btn ghost" href="{t["pdf"]}">Sujet officiel (PDF)</a></p>')}
+<div class="wrap layout">
+<aside class="side"><b>Sommaire</b><a href="#mission">1 · Mission</a><a href="#archi">2 · Comment ça marche</a><a href="#bdd">3 · Base de données</a><a href="#fichiers">4 · Préparer le dossier</a><a href="#html">5 · La page HTML <span class="t">30′</span></a><a href="#console">6 · Console <span class="t">15′</span></a><a href="#css">7 · CSS <span class="t">25′</span></a><a href="#liste">8 · Liste déroulante <span class="t">20′</span></a><a href="#plus">9 · Aller plus loin</a><a href="#lexique">Lexique</a></aside>
+<main>
+
+<section class="step rv" id="mission"><span class="stepno">Étape 1</span><h2>Votre mission</h2>
+<p class="lead">Le reste du site est <strong>déjà fait et installé sur le serveur</strong> : un programme [[JavaScript]] et des programmes [[PHP]] qui interrogent la [[base de données]]. Vous <strong>ne modifiez aucun de ces programmes</strong>. Vous créez seulement la page : le fichier <code>index.html</code> et sa feuille de style.</p>
+<div class="callout err"><p><strong>La règle à retenir.</strong> Le programme JavaScript cherche dans votre page des éléments précis, avec des noms précis (des [[id|identifiants]], des [[classe|classes]], des [[balise|balises]]). Si <strong>un seul</strong> est absent ou mal écrit, il ne trouve pas ce qu'il cherche et <strong>refuse de démarrer</strong>. Votre travail : suivre le cahier des charges à la lettre.</p></div>
+<div class="callout info"><p><strong>Comment utiliser ce guide ?</strong> Lisez de haut en bas, dans l'ordre. Les mots soulignés en pointillés ont une définition (passez la souris dessus). Les cases à cocher servent à suivre votre avancement : elles restent enregistrées dans votre navigateur. Toutes les définitions sont aussi en bas, dans le <a href="#lexique">lexique</a>.</p></div>
+<h3>À la fin de la séance, vous saurez</h3>
+<ul><li>structurer une page [[HTML]] avec <code>header</code>, <code>main</code>, <code>section</code>, <code>footer</code> ;</li>
+<li>respecter un cahier des charges pour qu'un programme JavaScript puisse dialoguer avec votre page ;</li>
+<li>lier un script à une page avec l'attribut [[defer]] ;</li>
+<li>utiliser la [[console]] du navigateur pour comprendre et corriger les erreurs ;</li>
+<li>mettre en forme une page avec une feuille de style [[CSS]].</li></ul>
+<h3>Votre plan de séance</h3>
+<div class="plan"><div style="flex:30;background:#2447c9">Page HTML · 30′</div><div style="flex:15;background:#177a45">Console · 15′</div><div style="flex:25;background:#d9381e">CSS · 25′</div><div style="flex:20;background:#9a5b00">Liste · 20′</div></div>
+</section>
+
+<section class="step rv" id="archi"><span class="stepno">Étape 2</span><h2>Comment ça marche : le chemin d'une requête</h2>
+<p class="lead">Le site est coupé en deux : le [[front]] (dans votre navigateur : votre page + le JavaScript) et le [[back]] (sur un [[serveur]] : PHP + base de données). Ils s'échangent des messages par [[HTTP]], dans un format appelé [[JSON]]. Regardez le trajet d'une requête, ou cliquez sur une étape pour la voir seule.</p>
+{flow(key, t['db'])}
+<div class="callout info"><p><strong>Une analogie : le restaurant.</strong> Vous (l'utilisateur) passez commande sur <strong>votre page</strong> (le menu). Le <strong>JavaScript</strong> est le serveur de salle : il note la commande et la porte en cuisine. Le <strong>PHP</strong> est le cuisinier : il va chercher les ingrédients dans la <strong>base de données</strong> (le garde-manger), prépare le plat (JSON) et le renvoie. Le JavaScript le dépose enfin dans votre assiette : le tableau de résultats. <em>Vous, vous dessinez le menu et l'assiette.</em></p></div></section>
+
+<section class="step rv" id="bdd"><span class="stepno">Étape 3</span><h2>La base de données</h2>
+<p class="lead">{t['counts'][0].upper()+t['counts'][1:]}. Chaque [[table]] ressemble à une feuille de tableur : des colonnes, une ligne par élément. Une colonne marquée <strong>clé</strong> identifie la ligne ([[clé primaire]]) ; une colonne marquée <strong>lien</strong> pointe vers une autre table ([[clé étrangère]]).</p>
+{schema(t['tables'])}
+<h3>Relier deux tables : la jointure</h3>
+<p>Quand une information est dans une autre table, on les relie avec une [[jointure]] : <code>{E(j['sql'])}</code>. Lancez l'animation pour voir ce que fait le serveur, ligne par ligne. <em>(Données d'exemple simplifiées.)</em></p>
+{joindemo(j['fk'], j['pk'], lt, rt, j['out'])}
+</section>
+
+<section class="step rv" id="fichiers"><span class="stepno">Étape 4</span><h2>Préparer votre dossier de travail</h2>
+<p class="lead">Vous recevez <strong>uniquement le programme JavaScript</strong>. Tout le reste est à créer, avec <em>exactement</em> cette arborescence (mêmes noms de dossiers et de fichiers).</p>
+<div class="card"><div class="tree"><div class="f">{t['dir']}/</div><div class="f">├── index.html <span class="todo">← à créer (votre page)</span></div><div class="f">├── css/</div><div class="f">│   └── style.css <span class="todo">← à créer (étape 7)</span></div><div class="f">└── js/</div><div class="f">&nbsp;&nbsp;&nbsp;&nbsp;└── script.js <span class="given">← fourni, à ne pas modifier</span></div></div></div>
+{pas([("Créer le dossier", f"Sur votre ordinateur, créez un dossier nommé <code>{t['dir']}</code>. Ouvrez-le dans VS Code (<em>Fichier → Ouvrir le dossier</em>).", None),
+      ("Créer les sous-dossiers", "Dans VS Code, clic droit dans l'explorateur → <em>Nouveau dossier</em> : créez <code>css</code> et <code>js</code>.", None),
+      ("Placer le script fourni", "Copiez le fichier <code>script.js</code> reçu dans le dossier <code>js</code>. Ne l'ouvrez pas pour le modifier : il est déjà complet.", None),
+      ("Créer les deux autres fichiers", "Créez <code>index.html</code> à la racine du dossier, et <code>style.css</code> dans <code>css</code> (vide pour l'instant).", "Si vous voyez <code>index.html.txt</code> : l'extension est cachée par votre système. Renommez le fichier pour retirer le <code>.txt</code>.")])}
+<p>Les programmes PHP et la base sont déjà sur le serveur : le script les contacte à <code>{E(t['url'])}</code>. Pour tester, ouvrez <code>index.html</code> avec [[Live Server]] (clic droit sur le fichier → <em>Open with Live Server</em>) ou directement dans votre navigateur.</p></section>
+
+<section class="step rv" id="html"><span class="stepno">Étape 5</span><h2>La page <code>index.html</code> <span class="badge">≈ 30 min</span></h2>
+<p class="lead">C'est l'étape la plus importante : si la page n'est pas conforme, rien ne marchera ensuite. Prenez le temps de lire les trois notions, puis suivez le pas à pas.</p>
+<h3>Notion 1 : anatomie d'une balise</h3>
+<p>Une page HTML est faite de [[balise|balises]] emboîtées. Chacune peut porter des [[attribut|attributs]] qui la précisent.</p>
+{anat_html()}
+<h3>Notion 2 : <code>id</code>, <code>class</code> ou <code>name</code> ?</h3>
+<p>Trois attributs, trois rôles. Le cahier des charges vous dit toujours lequel utiliser : <strong>lisez-le attentivement</strong>.</p>
+<table class="t"><thead><tr><th>Attribut</th><th>À quoi ça sert ?</th><th>Exemple de ce TP</th><th>En CSS</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td>Nom <strong>unique</strong> (une seule fois par page)</td><td><code>id="{ex_id}"</code></td><td><code>#{ex_id}</code></td></tr>
+<tr><td><code>class</code></td><td>Nom <strong>réutilisable</strong> (plusieurs éléments possibles)</td><td><code>class="{ex_class}"</code></td><td><code>.{ex_class}</code></td></tr>
+<tr><td><code>name</code></td><td>Nom d'un <strong>champ de formulaire</strong></td><td><code>name="{ex_name}"</code></td><td>—</td></tr></tbody></table>
+<h3>Notion 3 : « enfant direct »</h3>
+<p>Le sujet demande que certains éléments soient des [[enfant direct|enfants directs]] de <code>&lt;body&gt;</code> : ils doivent être posés <em>directement</em> dans <code>body</code>, pas à l'intérieur d'un autre bloc.</p>
+<div class="treeview">&lt;body&gt;{direct}<div class="d1 n">&lt;header&gt; placé DANS &lt;main&gt; ✖ interdit</div></div>
+<h3>Pas à pas</h3>
+{pas(st['pas'])}
+<h3>Vérifiez avec le cahier des charges</h3>
+<p>Cochez chaque exigence quand elle est faite. La ligne correspondante du squelette HTML « se construit » à droite, et la console vous dit ce qui manque, exactement comme le fera le vrai programme. <strong>Un seul élément absent ou mal nommé, et il refuse de démarrer.</strong></p>
+{builder(t['prefix'], t['reqs'], t['lines'])}
+{box("pit", "<ul>" + "".join(f"<li>{x}</li>" for x in st['pits']) + "</ul>")}
+<h3>Pourquoi <code>defer</code> ?</h3>
+<p>Le navigateur lit votre page <strong>de haut en bas</strong>. Un script placé dans le <code>&lt;head&gt;</code> s'exécute donc <em>avant</em> d'avoir lu le <code>&lt;body&gt;</code> : il ne trouve aucun élément. L'attribut [[defer]] dit : « attends que toute la page soit chargée ». Activez et désactivez-le pour voir la différence :</p>
+{deferdemo()}
+</section>
+
+<section class="step rv" id="console"><span class="stepno">Étape 6</span><h2>Tester et corriger avec la console <span class="badge">≈ 15 min</span></h2>
+<p class="lead">Le programme JavaScript vérifie votre page dès son chargement et écrit son diagnostic dans la [[console]] du navigateur. C'est votre <strong>premier réflexe</strong> quand ça ne marche pas : avant d'appeler quelqu'un, regardez la console.</p>
+<div class="card" data-tabs><div class="tabs"><button class="on">1 · Ouvrir</button><button>2 · Lire les messages</button><button>3 · Tester une requête</button><button>4 · Onglet Réseau</button></div>
+<div class="pane on"><p>Ouvrez votre page dans Firefox ou Chrome, puis appuyez sur <span class="kbd">F12</span> (ou <span class="kbd">Ctrl</span>+<span class="kbd">Maj</span>+<span class="kbd">I</span> ; sur Mac <span class="kbd">Cmd</span>+<span class="kbd">Option</span>+<span class="kbd">I</span>). Cliquez sur l'onglet <strong>Console</strong>, puis rechargez la page (<span class="kbd">F5</span>) : la vérification a lieu au chargement, il faut donc la relancer avec la console ouverte.</p></div>
+<div class="pane"><p>Les messages du programme commencent tous par <code>[{E(t['prefix'])}]</code>. Les erreurs sont en <span style="color:var(--err);font-weight:700">rouge</span>, les avertissements en <span style="color:var(--warn);font-weight:700">jaune</span>. Lisez le <strong>premier</strong> message rouge : il vous dit quel élément manque. Corrigez, enregistrez, rechargez, recommencez. Exemple de ce que vous pourriez voir :</p>
+<div class="console"><header><b>Console</b></header><div class="out"><span class="e">✖ [{E(t['prefix'])}] {E(t['reqs'][3][2])}</span><span class="w">⚠ [{E(t['prefix'])}] Le programme refuse de démarrer.</span></div></div></div>
+<div class="pane"><p>Saisissez une requête simple, par exemple <code>{E(t['test'])}</code>, puis une requête <em>fausse</em> pour vérifier que le message d'erreur s'affiche bien. Voici ce qui doit se passer :</p>{qdemo(t['qopts'])}</div>
+<div class="pane"><p><strong>Pour les curieux.</strong> L'onglet <strong>Réseau</strong> (<em>Network</em>) montre chaque requête envoyée au serveur. Cliquez sur la ligne <code>query</code> après avoir exécuté une requête : vous y voyez la méthode (<code>POST</code>), le code de réponse (<code>200</code> = tout va bien, <code>400</code> ou <code>403</code> = erreur ou refus), et le [[JSON]] renvoyé.</p>
+<div class="console"><header><span>Console</span><b>Réseau</b></header><div class="out"><span class="g">POST&nbsp; query&nbsp;&nbsp; 200&nbsp; application/json</span><span class="e">POST&nbsp; query&nbsp;&nbsp; 400&nbsp; application/json</span><span class="e">POST&nbsp; query&nbsp;&nbsp; 403&nbsp; application/json</span></div></div></div></div>
+{box("expect", "<p>Page conforme : <strong>aucun message rouge</strong> dans la console. Quand vous exécutez une requête correcte, un tableau apparaît ; quand elle est fausse, un message d'erreur apparaît dans la zone prévue.</p>")}
+{stuck()}
+</section>
+
+<section class="step rv" id="css"><span class="stepno">Étape 7</span><h2>Mise en forme <span class="badge">≈ 25 min</span></h2>
+<p class="lead">Le [[CSS]] décrit l'apparence de la page. <strong>Le style est libre</strong> (couleurs, polices, mise en page), mais le sujet impose quatre contraintes. Le tableau de résultats n'est pas dans votre HTML (le programme le crée), mais vous pouvez le styler quand même.</p>
+<h3>Comment s'écrit une règle CSS</h3>
+{css_anat()}
+<p>Pour viser un élément par son <code>id</code> on écrit <code>#nom</code>, par sa classe <code>.nom</code>, par sa balise simplement <code>nom</code>.</p>
+{pas([("Créer et lier la feuille de style", "Dans le <code>head</code> de <code>index.html</code>, ajoutez <code>&lt;link rel=\"stylesheet\" href=\"css/style.css\"&gt;</code>.", "Pour vérifier que le lien marche, écrivez dans <code>style.css</code> : <code>body { background: lightyellow; }</code>. Si le fond change, c'est bon (vous pouvez ensuite effacer cette ligne)."),
+      ("Ajouter les contraintes une par une", "Écrivez le CSS d'une contrainte, enregistrez, rechargez, vérifiez. Puis passez à la suivante. Ne faites pas tout d'un coup.", None),
+      ("Observer, puis écrire", "La maquette ci-dessous montre l'effet de chaque contrainte et le CSS associé. Cochez pour voir, <strong>faites défiler la maquette</strong>, puis écrivez votre propre version.", None)])}
+{csslab(t['css']['rows'], t['css']['hdr'], t['css']['cols'], t['css']['msg'], t['css']['toggles'])}
+{box("pit", "<ul><li>Oublier le <code>;</code> à la fin d'une ligne, ou une accolade fermante <code>}</code>.</li><li>Mauvais chemin dans le <code>link</code> : c'est <code>css/style.css</code>, pas <code>style.css</code>.</li><li>Un élément « fixé » se détache de la page et <strong>cache le contenu</strong> derrière lui : prévoyez une marge ou un <em>padding</em> pour compenser (voir la maquette).</li><li>Ne pas recharger avec <span class=\"kbd\">Ctrl</span>+<span class=\"kbd\">F5</span> quand le style semble ne pas changer : le navigateur garde parfois l'ancienne version en mémoire.</li></ul>")}</section>
+
+<section class="step rv" id="liste"><span class="stepno">Étape 8</span><h2>Évolution : une liste déroulante <span class="badge">≈ 20 min</span></h2>
+<p class="lead">Taper du SQL n'est pas pratique pour {t['who']}. Remplacez la zone de texte par une <strong>liste déroulante</strong> de requêtes toutes prêtes. L'utilisateur voit un <em>libellé clair</em> (par exemple « {labelsEx} »), mais c'est la <em>requête SQL</em> associée qui part au serveur. L'élément doit <strong>garder l'attribut <code>name</code></strong> d'origine. Cliquez dans la liste ci-dessous pour voir le principe :</p>
+{qdemo(t['qopts'])}
+{pas([("Chercher comment faire", "Vous devez trouver <strong>vous-même</strong> comment construire une liste déroulante et associer une requête à chaque choix (documentation MDN, W3Schools…), <strong>sans utiliser d'IA</strong>.", "Mots-clés à chercher sur MDN : <em>select</em>, <em>option</em>, <em>value</em>. Une <code>option</code> a un <em>texte affiché</em> et une <em>valeur</em> : à vous de voir lequel est envoyé."),
+      ("Écrire vos requêtes SQL", "Rédigez-les dans un fichier de brouillon. Voir les modèles ci-dessous.", None),
+      ("Tester chaque choix", "Choisissez chaque entrée, exécutez, regardez : tableau, ou message d'erreur dans la bonne zone.", None)])}
+<details class="hint"><summary>Rappel : modèles de requêtes SQL</summary><div class="in"><p>Ce sont des <em>modèles</em> : à vous de remplacer les mots en majuscules par les vrais noms de tables et de colonnes (voir étape 3).</p>
+<pre>SELECT * FROM TABLE
+SELECT colonne1, colonne2 FROM TABLE WHERE colonne = 'valeur'
+SELECT COUNT(*) FROM TABLE
+SELECT colonne, COUNT(*) FROM TABLE GROUP BY colonne
+SELECT ... FROM TABLE1 JOIN TABLE2 ON TABLE2.id = TABLE1.colonne_lien</pre></div></details>
+<h3>Ce que doit contenir votre liste</h3>
+{todo('liste', ["<strong>Au moins 3 requêtes correctes</strong> qui utilisent, à elles toutes : une clause <code>WHERE</code>, la fonction <code>COUNT</code>, un <code>GROUP BY</code> et une jointure entre deux tables", "<strong>Une requête erronée</strong> portant sur une table qui n'existe pas", "<strong>Une requête <code>DELETE</code></strong>, que le serveur doit refuser", f"Chaque choix a un <strong>libellé clair</strong> (« {labelsEx} »), pas le code SQL", "L'attribut <code>name</code> de la liste est identique à celui de l'ancien champ texte"])}
+<p>Les deux requêtes erronées servent à vérifier que les messages d'erreur s'affichent bien dans la zone prévue.</p>
+{box("pit", "<ul><li>Afficher le code SQL à l'utilisateur au lieu d'un libellé clair.</li><li>Changer ou oublier l'attribut <code>name</code> de la liste : le programme ne trouvera plus rien à envoyer.</li><li>Une apostrophe mal fermée dans une requête, ou une faute dans un nom de table (sauf pour la requête volontairement fausse !).</li></ul>")}</section>
+
+<section class="step rv" id="plus"><span class="stepno">Étape 9</span><h2>Pour aller plus loin</h2>
+<p class="lead">Si vous avez terminé en avance :</p>
+{todo('plus', t['plus'])}
+</section>
+{lexique(LEX_TP)}
+</main></div>"""
+    return page(f"TP {t['name']}", body, t["file"])
+
+for k, t in TPS.items():
+    (OUT / t["file"]).write_text(tp_page(k, t))
+
+# ------------------------------------------------------------------ Projet
+def term(lines, label="▶ Voir la commande"):
+    return f'<div class="card"><div class="term" data-lines="{q("|".join(lines))}"><pre></pre></div><div class="controls"><button class="btn sm typebtn">{label}</button></div></div>'
+
+pj_reqs = [("defer","Script <code>gestionFormulaire.js</code> lié avec <code>defer</code>","Script non lié correctement (defer manquant)"),
+ ("nom","Votre <strong>nom</strong> est affiché dans la page","Nom de l'étudiant absent de la page"),
+ ("form","Un formulaire de classe <code>formulairePourBDProf</code>","Élément introuvable : form.formulairePourBDProf"),
+ ("select","Un élément de choix avec <code>name=\"requete\"</code> (pas seulement un champ texte)","Élément introuvable : [name=requete]"),
+ ("opts","Au moins <strong>4 requêtes SELECT</strong>, dont une sur <strong>plusieurs tables</strong> (JOIN)","Moins de 4 requêtes proposées"),
+ ("bd","Un conteneur de classe <code>affichageBD</code> (le JS y met le <code>&lt;table&gt;</code>)","Élément introuvable : .affichageBD"),
+ ("err","Un conteneur de classe <code>affichageDesErreurs</code>","Élément introuvable : .affichageDesErreurs")]
+pj_lines=[("<head>","defer"),('  <script src="gestionFormulaire.js" defer></script>',"defer"),('  <link rel="stylesheet" href="style.css">',"defer"),("</head>","defer"),("<body>",""),
+ ("  <h1>Prénom NOM</h1>","nom"),('  <form class="formulairePourBDProf">',"form"),('    <select name="requete">',"form select"),
+ ('      <option value="…">Choix 1</option> … ×4 minimum',"form select opts"),("    </select>","form select"),('    <button type="submit">Exécuter</button>',"form"),("  </form>","form"),
+ ('  <div class="affichageBD"> <!-- le JS y crée le tableau --> </div>',"bd"),('  <div class="affichageDesErreurs"></div>',"err"),("</body>","")]
+
+pj_join = joindemo("pokemons.espece_id","especes.id",
+  table_html("pokemons",["id","surnom","niveau","espece_id"],[(1,"Sparky",12,3),(2,"Flamme",20,1),(3,"Bulle",15,2)],[1,2],3,"data-l"),
+  table_html("especes",["id","nom","type1"],[(1,"Salamèche","Feu"),(2,"Carapuce","Eau"),(3,"Pikachu","Électrik")],[1,2],0,"data-r"),
+  ["surnom","niveau","nom (espèce)","type1"])
+
+pj_schema = schema([("especes",[("id","pk","clé"),("nom","",""),("type1","",""),("type2","",""),("pv_base","",""),("attaque_base","",""),("legendaire","","0/1")]),
+  ("dresseurs",[("id","pk","clé"),("nom","",""),("ville","",""),("badges","","")]),
+  ("pokemons",[("id","pk","clé"),("surnom","",""),("niveau","",""),("espece_id","fk","→ especes.id"),("dresseur_id","fk","→ dresseurs.id")]),
+  ("combats",[("id","pk","clé"),("vainqueur_id","fk","→ pokemons.id"),("perdant_id","fk","→ pokemons.id"),("date_combat","","")])])
+
+pj_pas = pas([("Trouver les infos de votre serveur", "Sur une VM R192, ouvrez la page indiquée plus bas et récupérez vos identifiants par mail.", None),
+ ("Vous connecter en SSH", "Ouvrez un [[terminal]] et tapez la commande <code>ssh</code> avec votre port.", None),
+ ("Installer Apache", "Deux commandes pour installer le logiciel qui sert vos pages.", None),
+ ("Vérifier que le serveur répond", "Ouvrez l'adresse de votre serveur dans le navigateur : vous voyez la page « Apache2 Default Page ».", None),
+ ("Créer et déposer votre site", "Écrivez votre page HTML/CSS et déposez-la dans <code>/var/www/html</code> (avec nano ou FileZilla).", None),
+ ("Contrôler avant de rendre", "Parcourez la checklist de la dernière étape.", None)])
+pj_flow = flow("projet", "BDD PROF · boa11.univ-lr.fr")
+
+pj_css = csslab([("Pikachu","Électrik","35"),("Salamèche","Feu","39"),("Carapuce","Eau","44"),("Bulbizarre","Plante","45"),("Roucool","Vol","40"),("Rattata","Normal","30"),("Abra","Psy","25"),("Machoc","Combat","70"),("Nidoran","Poison","46"),("Évoli","Normal","55")],
+  "Mon site", ["Nom","Type","PV"], "Erreur : table inconnue",
+  [("color","Modifier la couleur d'un élément (ex. l'en-tête)","header {\n  background: #4f46e5;\n  color: white;\n}"),
+   ("size","Modifier la taille d'un élément (ex. le bouton)","button {\n  font-size: 1.2rem;\n  padding: .6rem 1.2rem;\n}"),
+   ("zebra","Bonus : lignes du tableau alternées","tbody tr:nth-child(even) {\n  background: #eef0ff;\n}")])
+
+proj_body = f"""
+{hero("TP final et TE · Licence 1", "Site web, base de données et serveur web <em>pour de vrai</em> ",
+ "Vous réutilisez ce que vous avez fait pendant les deux derniers TP et vous mettez en place un projet web <strong>complet</strong> : finaliser le site (HTML + CSS + JS), le connecter à une nouvelle base de données, et apprendre à vous connecter à un serveur web et à le paramétrer.",
+ ["Ubuntu 22.04 · R.192","SSH · SFTP · Apache","HTML · CSS · JS · SQL"], '<p style="margin-top:1.2rem"><a class="btn" href="#archi">Commencer ↓</a> <a class="btn ghost" href="sujets/projet-2026.pdf"> Sujet officiel (PDF)</a></p>')}
+<div class="wrap layout">
+<aside class="side"><b>Sommaire</b><a href="#archi">0 · Vue d'ensemble</a><a href="#serveur">1 · Votre serveur</a><a href="#apache">2 · Installer Apache</a><a href="#visu">3 · Visualiser</a><a href="#deposer">3b · Déposer vos fichiers</a><a href="#site">4 · Créer le site</a><a href="#bdd">5 · La base PROF</a><a href="#css">6 · Style</a><a href="#rendu">7 · Mise en ligne</a><a href="#lexique">Lexique</a></aside>
+<main>
+<section class="step rv" id="archi"><h2>Vue d'ensemble</h2>
+<div class="callout err"><strong>Machines virtuelles :</strong> utilisez « <strong>ULR – Ubuntu 22.04 – R.192</strong> » (login <code>tpuser</code>, mot de passe <code>tpuser</code>). <strong>Seuls vos serveurs sont pérennes : les VM R192 sont réinitialisées à chaque déconnexion !</strong> Ne gardez rien d'important dessus.</div>
+<p class="lead">Une page web est la partie émergée d'un iceberg : c'est l'<strong>UI</strong> qui permet la communication entre un internaute et un système d'information. Le <strong>[[front|front end]]</strong> réagit aux événements (clic, scroll…) en modifiant la page ou en envoyant des informations au serveur ; le <strong>[[back|back end]]</strong> (PHP ici) interroge la base de données et renvoie les résultats.</p>
+<h3>Votre parcours en 6 étapes</h3>
+{pj_pas}
+<h3>Qui fait quoi ?</h3>
+<div class="legend"><span style="--c:var(--orange)"><strong>Orange</strong> : à créer par vous (HTML + CSS)</span><span style="--c:var(--blue)"><strong>Bleu</strong> : fourni, <u>ne pas modifier</u> (JS)</span><span style="--c:var(--green)"><strong>Vert</strong> : fourni, <u>à modifier</u> (PHP)</span></div>
+{pj_flow}
+<div class="callout info">Sur Moodle, un <strong>.zip</strong> contient l'arborescence à mettre en place et le programme JavaScript <code>gestionFormulaire.js</code>.</div></section>
+
+<section class="step rv" id="serveur"><h2>1 · Mettre en place votre serveur</h2>
+<p class="lead">Chaque étudiant a un <strong>serveur virtuel personnel</strong> (un [[conteneur]] <code>etuXXX</code>). Pour que votre site fonctionne : il doit être <strong>déposé sur un serveur web</strong>, se connecter à une base accessible <em>uniquement</em> depuis le réseau <code>10.192.0.0</code>, et être visualisé depuis une machine R192.</p>
+<div class="card"><div class="seqbox net">
+<div class="node" data-node="pc"><b> Votre machine</b><small>réseau 10.192.150.0/16</small></div>
+<div class="node" data-node="gw"><b> Passerelle</b><small>10.192.12.11</small></div>
+<div class="node" data-node="ct"><b> Conteneur etu0xx</b><small>Apache · /var/www/html</small></div>
+<div class="node" data-node="db"><b> Serveur BDD</b><small>même machine</small></div>
+<div class="packet">·</div></div>
+<p class="caption">Cliquez sur un protocole pour voir le trajet.</p>
+<div class="controls"><button class="btn sm" data-seq="pc,gw,ct" data-tag="SSH" data-cap="SSH / SFTP : port 22xxx → on travaille dans le conteneur et on dépose les fichiers.">SSH / SFTP · port 22xxx</button>
+<button class="btn sm" data-seq="pc,gw,ct,gw,pc" data-tag="WEB" data-cap="HTTP : port 80xx → votre navigateur demande la page, le conteneur la renvoie.">HTTP · port 80xx</button>
+<button class="btn sm" data-seq="ct,db,ct" data-tag="SQL" data-cap="Connexion SQL : votre PHP interroge la base de données.">Connexion SQL</button></div></div>
+<h3>Comment connaître son serveur ?</h3>
+<p>Depuis une machine virtuelle Ubuntu R192, ouvrez dans un navigateur <a href="http://10.192.12.11:8443/">http://10.192.12.11:8443/</a>. Donnez votre adresse mail étudiante : vous recevez par mail vos informations de connexion. <strong>Entrez-les ci-dessous</strong> : toutes les commandes de la page se personnalisent (enregistré uniquement dans votre navigateur).</p>
+<div class="card vars"><label>Votre port SSH/SFTP (22xxx)<input data-var="ssh" placeholder="ex : 22042"></label><label>Votre port web (80xx)<input data-var="http" placeholder="ex : 8042"></label></div>
+<div class="callout info"><strong>Que veulent dire les « xx » ?</strong> Ce sont les chiffres de <em>votre numéro de serveur</em> (vous le trouvez dans le mail reçu). Exemple avec le serveur n°&nbsp;<strong>42</strong> : conteneur <code>etu042</code> · port SSH/SFTP <code>22042</code> · port web <code>8042</code> (donc <code>http://10.192.12.11:8042/</code>). Avec un autre numéro, les chiffres changent : <strong>recopiez toujours les valeurs de votre mail</strong>, pas celles de l'exemple.</div>
+<h3>Se connecter en [[SSH]]</h3>
+<p>Depuis un terminal : saisissez votre mot de passe quand il est demandé. <strong>Aucun caractère ne s'affiche pendant la saisie, c'est normal.</strong></p>
+{term(["$ ssh -p {ssh} etudiant@10.192.12.11","etudiant@10.192.12.11's password: ","Welcome to Ubuntu 22.04 LTS","etudiant@etu0xx:~$ "])}
+<div class="callout"><strong>À retenir :</strong> utilisez uniquement votre port SSH/SFTP et votre port web · ne partagez pas votre mot de passe · votre site est dans <code>/var/www/html</code> · la base est accessible via <code>10.192.12.11</code>.</div></section>
+
+<section class="step rv" id="apache"><h2>2 · Installer votre serveur web (Apache)</h2>
+<p class="lead">Pour que votre serveur devienne un serveur web, installez un service web : <a href="https://httpd.apache.org/">[[Apache]]</a>. Une fois connecté en SSH :</p>
+{term(["$ sudo apt update","Reading package lists... Done","$ sudo apt install apache2","Setting up apache2 ...","$ sudo systemctl status apache2","● apache2.service - The Apache HTTP Server","     Active: active (running)"])}
+<h3>Gérer le service</h3>
+<table class="t"><thead><tr><th>Action</th><th>Commande</th></tr></thead><tbody>
+<tr><td>Démarrer</td><td><code>sudo systemctl start apache2</code></td></tr><tr><td>Arrêter</td><td><code>sudo systemctl stop apache2</code></td></tr><tr><td>Redémarrer</td><td><code>sudo systemctl restart apache2</code></td></tr><tr><td>Vérifier son état</td><td><code>sudo systemctl status apache2</code></td></tr></tbody></table>
+<h3>Que veulent dire ces commandes ?</h3>
+<table class="t"><thead><tr><th>Commande</th><th>Ce qu'elle fait</th></tr></thead><tbody>
+<tr><td><code>ssh</code></td><td>Se connecter à un autre ordinateur à distance</td></tr>
+<tr><td><code>sudo</code></td><td>« Exécuter en administrateur » (le mot de passe est demandé, rien ne s'affiche)</td></tr>
+<tr><td><code>apt update</code> / <code>apt install</code></td><td>Mettre à jour la liste des logiciels / installer un logiciel</td></tr>
+<tr><td><code>systemctl status apache2</code></td><td>Demander si le service Apache fonctionne (cherchez <code>active (running)</code>)</td></tr>
+<tr><td><code>cd dossier</code></td><td>Aller dans un dossier</td></tr>
+<tr><td><code>ls</code> / <code>pwd</code></td><td>Lister les fichiers du dossier / afficher le dossier où l'on est</td></tr>
+<tr><td><code>nano fichier</code></td><td>Ouvrir un éditeur de texte simple dans le terminal</td></tr>
+<tr><td><code>chown -R etudiant:etudiant /var/www/html</code></td><td>Vous donner le droit de modifier les fichiers du site</td></tr></tbody></table></section>
+
+<section class="step rv" id="visu"><h2>3 · Visualiser votre site</h2>
+<p class="lead">Depuis le navigateur de votre machine virtuelle Ubuntu R192 :</p>
+<div class="card"><div class="code" style="font-size:1.05rem">http://10.192.12.11:<span data-var-out="http" style="color:#ffd479"></span>/</div></div>
+<p>Si l'installation s'est bien passée, vous voyez la page « <strong>Apache2 Default Page – It works!</strong> » : c'est le site par défaut d'Apache, que vous allez remplacer.</p></section>
+
+<section class="step rv" id="deposer"><h2>3b · Modifier et déposer le site</h2>
+<div class="grid2"><div><h3>Option A · en ligne de commande</h3>
+<p>Les fichiers sont dans <code>/var/www/html/</code>. Autorisez d'abord votre compte à les modifier, puis remplacez la page d'accueil. Dans nano : <span class="kbd">Ctrl</span>+<span class="kbd">O</span> enregistre, <span class="kbd">Ctrl</span>+<span class="kbd">X</span> quitte.</p>
+{term(["$ sudo chown -R etudiant:etudiant /var/www/html","$ cd /var/www/html","$ nano index.html"])}</div>
+<div><h3>Option B · avec FileZilla ([[SFTP]])</h3>
+<p>Mettre un site « en ligne » = déposer ses fichiers sur le serveur.</p>
+<table class="t"><thead><tr><th>Paramètre</th><th>Valeur</th></tr></thead><tbody><tr><td>Protocole</td><td>SFTP</td></tr><tr><td>Hôte</td><td><code>sftp://10.192.12.11</code></td></tr><tr><td>Port</td><td><strong data-var-out="ssh"></strong> (votre port SSH)</td></tr><tr><td>Identifiant</td><td><code>etudiant</code></td></tr><tr><td>Mot de passe</td><td>celui reçu par mail</td></tr><tr><td>Répertoire distant</td><td><code>/var/www/html/</code></td></tr></tbody></table></div></div></section>
+
+<section class="step rv" id="site"><h2>4 · Créer votre site (HTML + CSS)</h2>
+<p class="lead">Reprenez et adaptez la page du TP précédent. Elle doit permettre à l'internaute de choisir une requête SQL à consulter. <strong>Le formulaire ne doit pas se limiter à un champ texte</strong> (docs : <a href="https://developer.mozilla.org/fr/docs/Web/HTML/Reference/Elements/form">form</a>, <a href="https://developer.mozilla.org/fr/docs/Web/HTML/Reference/Elements/input">input</a>, <a href="https://www.w3schools.com/html/html_forms.asp">W3Schools</a>). Votre page doit aussi être <strong>valide</strong> (<a href="https://validator.w3.org/">validator.w3.org</a>) et afficher <strong>votre nom</strong>. Cochez le cahier des charges :</p>
+{builder("ISI", pj_reqs, pj_lines)}
+<p>Le programme JS fourni est <em>bavard</em> : avec <span class="kbd">F12</span> → onglet <strong>Console</strong>, rechargez la page, validez le formulaire et observez ce qu'il affiche.</p>
+<h3>Pourquoi <code>defer</code> ?</h3>
+{deferdemo()}</section>
+
+<section class="step rv" id="bdd"><h2>5 · La base de données PROF</h2>
+<p class="lead">La base fournie (hébergée sur <code>boa11.univ-lr.fr</code>) contient plusieurs tables reliées entre elles.</p>
+{pj_schema}
+<h3>Comment la jointure relie deux tables</h3>
+<p>Une de vos requêtes doit porter sur <strong>plusieurs tables</strong>. Observez comment <code>pokemons.espece_id</code> retrouve sa ligne dans <code>especes</code> :</p>
+{pj_join}</section>
+
+<section class="step rv" id="css"><h2>6 · Mise en forme</h2>
+<p class="lead">Créez une feuille de style : elle doit <strong>obligatoirement modifier la taille et la couleur d'au moins 2 éléments</strong> de votre site. Pour le reste, vous êtes libres : choix artistiques !</p>
+{pj_css}</section>
+
+<section class="step rv" id="rendu"><h2>7 · Mise en ligne et checklist finale</h2>
+<p class="lead">N'oubliez pas de déposer votre site sur votre serveur web. Dernière vérification avant de rendre :</p>
+{todo('rendu', ["Apache installé et démarré sur mon serveur", "Mes fichiers sont dans <code>/var/www/html</code>", "Le formulaire propose au moins 4 requêtes dont une sur plusieurs tables", "Le tableau de résultats s'affiche dans <code>.affichageBD</code>", "Les erreurs s'affichent dans <code>.affichageDesErreurs</code>", "Mon nom est affiché dans la page", "La page est valide sur validator.w3.org", "Le CSS modifie taille et couleur d'au moins 2 éléments", "Mon site s'ouvre depuis une VM R192 sur mon port web"])}
+{box("pit", "<ul><li><strong>Connection refused / timed out</strong> : mauvais port, ou vous n'êtes pas sur une VM R192.</li><li><strong>Le site ne s'ouvre pas</strong> : vérifiez <code>http</code> (et non https), votre port web, et <code>systemctl status apache2</code>.</li><li><strong>Je vois toujours la page « Apache2 Default Page »</strong> : votre <code>index.html</code> n'est pas dans <code>/var/www/html</code>, ou rechargez avec <span class=\"kbd\">Ctrl</span>+<span class=\"kbd\">F5</span>.</li><li><strong>Permission denied en enregistrant un fichier</strong> : vous avez oublié la commande <code>chown</code>.</li><li><strong>Tout a disparu sur la VM R192</strong> : normal, elle est réinitialisée à chaque déconnexion. Travaillez sur votre serveur.</li></ul>")}
+{stuck()}
+<h2 style="text-align:center;margin-top:2.5rem">Bon courage ! </h2></section>
+{lexique(LEX_PJ)}
+</main></div>"""
+(OUT / "projet.html").write_text(page("Projet", proj_body, "projet.html"))
+
+# ------------------------------------------------------------------ Index
+idx = f"""
+{hero("Introduction aux Systèmes Informatiques · L1 Informatique", "Comprendre ce qu'il faut faire, <em>en le voyant bouger</em> ",
+ "Chaque TP et le projet sont expliqués pas à pas avec des animations : le trajet d'une requête, la jointure de deux tables, l'attribut <code>defer</code>, la console du navigateur, le CSS en direct… Ouvrez la page de votre TP, cochez au fur et à mesure.",
+ ["La Rochelle Université","HTML · CSS · JS · SQL","Linux · Apache · SSH"])}
+<div class="wrap">
+<section class="rv" style="padding:1rem 0 2rem"><div class="cards">
+<a class="tile" href="tp-pokemons.html"><div class="em">TP 1</div><h3>TP · Ligue Pokémon</h3><p>Créer la page web d'une ligue : requête SQL → tableau de résultats. ≈ 90 min.</p></a>
+<a class="tile" href="tp-autoecole.html"><div class="em">TP 2</div><h3>TP · Auto-école</h3><p>Même démarche, autre base : élèves, moniteurs et cours de conduite. ≈ 90 min.</p></a>
+<a class="tile" href="projet.html"><div class="em">PROJET</div><h3>Projet final &amp; TE</h3><p>Serveur Apache, SSH/SFTP, site complet connecté à une base de données.</p></a></div></section>
+<section class="step rv"><h2>L'idée à retenir : le chemin d'une requête</h2>
+<p class="lead">Dans tous les TP, c'est la même mécanique. Vous écrivez <strong>la page</strong> ; le reste est fourni. Regardez le trajet d'une requête SQL, de votre page à la base de données, et retour.</p>
+{flow("index","base de données")}</section>
+<section class="step rv"><h2>Par où commencer ?</h2>
+{pas([("Choisissez votre TP", "Cliquez sur la carte du TP de la séance (Pokémons ou Auto-école), ou sur le projet final.", None), ("Lisez dans l'ordre", "Chaque page est découpée en étapes numérotées avec le temps conseillé. Ne sautez pas d'étape.", None), ("Un mot que vous ne connaissez pas ?", "Les mots soulignés en pointillés ont une définition : passez la souris dessus. Tout est aussi dans le lexique en bas de page.", None), ("Ça ne marche pas ?", "Chaque page a une boîte « Je suis bloqué(e) » : suivez-la avant d'appeler l'enseignant.", None)])}
+</section>
+<section class="step rv"><h2>Comment utiliser ce site</h2>
+<div class="grid2"><div class="card"><h3> Regardez</h3><p>Chaque notion clé a une animation : lancez-la, rejouez-la, cliquez sur les étapes.</p></div>
+<div class="card"><h3> Cochez</h3><p>Les cahiers des charges sont interactifs. Votre progression reste dans <em>votre</em> navigateur.</p></div>
+<div class="card"><h3> Corrigez avec la console</h3><p>Premier réflexe en cas de problème : <span class="kbd">F12</span> → Console.</p></div>
+<div class="card"><h3> Sujets officiels</h3><p><a href="sujets/sujet-pokemons.pdf">TP Pokémons</a> · <a href="sujets/sujet-autoecole.pdf">TP Auto-école</a> · <a href="sujets/projet-2026.pdf">Projet 2026</a><br>En cas de doute, le sujet PDF fait foi.</p></div></div></section>
+</div>"""
+(OUT / "index.html").write_text(page("Accueil", idx, "index.html"))
+print("ok")
