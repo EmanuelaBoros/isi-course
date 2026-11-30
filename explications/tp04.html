@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TP 04 · Créer une interface responsive · explication animée</title>
+<meta name="description" content="Flexbox, Grid et media queries : une même page qui s’adapte du téléphone au grand écran.">
+<link rel="stylesheet" href="anim.css">
+<style>
+
+.nav-demo { display: flex; justify-content: space-between; align-items: center; background: var(--marine); color: #fff; border-radius: 8px; padding: .5rem .8rem; font-weight: 700; }
+.nav-demo ul { display: flex; gap: .8rem; list-style: none; margin: 0; padding: 0; font-weight: 400; font-size: .85rem; }
+.fl-info { display: flex; justify-content: space-between; font-size: .75rem; color: var(--bleu); font-weight: 700; margin: .4rem .3rem; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin-top: .8rem; }
+.grid3 .cd { border: 1px solid var(--filet); border-radius: 8px; background: #fff; padding: .8rem .4rem; text-align: center; font-weight: 700; color: var(--marine); }
+.frame-w { margin: 0 auto; border: 2px solid var(--marine); border-radius: 8px; background: #fff; overflow: hidden; max-width: 100%; transition: width .05s; }
+.frame-w .nv { display: flex; justify-content: space-between; align-items: center; background: var(--marine); color: #fff; padding: .4rem .6rem; font-size: .8rem; font-weight: 700; }
+.frame-w .nv ul { display: flex; gap: .5rem; margin: 0; padding: 0; list-style: none; font-weight: 400; }
+.frame-w .gr { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; padding: .6rem; }
+.frame-w .gr div { background: var(--pale); border-radius: 6px; padding: 1.2rem .3rem; text-align: center; font-size: .8rem; font-weight: 700; color: var(--marine); }
+.frame-w.petit .gr { grid-template-columns: 1fr; } .frame-w.petit .gr div { padding: .6rem; }
+.frame-w.petit .nv { flex-direction: column; align-items: flex-start; gap: .2rem; } .frame-w.petit .nv ul { flex-direction: column; gap: 0; }
+.bp-mark { text-align: center; font-size: .85rem; margin: .4rem 0; } .bp-mark b { color: var(--bleu); }
+.rem-box { background: #fff; border: 1px solid var(--filet); border-radius: 8px; padding: .8rem; }
+.rem-box .t { margin: 0; transition: font-size .2s; }
+.fo { display: flex; gap: .6rem; flex-wrap: wrap; margin: .6rem 0; }
+.fo a { padding: .4rem .8rem; border-radius: 6px; background: #fff; border: 1px solid var(--bleu); color: var(--bleu); font-weight: 700; text-decoration: none; }
+.fo a.foc { outline: 4px solid #f59e0b; outline-offset: 2px; }
+.ct-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: .6rem; }
+.ct-pair div { border-radius: 8px; padding: .6rem; font-weight: 700; font-size: .85rem; text-align: center; }
+.phones { display: flex; gap: 1.5rem; justify-content: center; align-items: flex-start; margin-top: .3rem; }
+.phone { width: 8.5rem; height: 16rem; border: 3px solid #333; border-radius: 16px; overflow: hidden; background: #fff; position: relative; }
+.phone .in { width: 980px; transform-origin: 0 0; padding: 20px; font-size: 40px; font-weight: 700; color: var(--marine); }
+.phone.sans .in { transform: scale(.12); }
+.phone.avec .in { width: 100%; transform: none; padding: .4rem; font-size: .75rem; }
+.phone .nv { background: var(--marine); color: #fff; padding: .2rem .4rem; }
+.cap { text-align: center; font-size: .8rem; font-weight: 700; margin-top: .3rem; }
+
+</style>
+</head>
+<body>
+<div class="barre"><div class="in">
+  <a href="../index.html#tp04">← Retour au cours</a>
+  <nav class="nav-tp" aria-label="Autres TP"><a href="tp01.html" title="TP 1">1</a><a href="tp02.html" title="TP 2">2</a><a href="tp03.html" title="TP 3">3</a><a href="tp04.html" aria-current="page" title="TP 4">4</a><a href="tp05.html" class="ev" title="TP 5">5</a><a href="tp06.html" title="TP 6">6</a><a href="tp07.html" title="TP 7">7</a><a href="tp08.html" title="TP 8">8</a><a href="tp09.html" title="TP 9">9</a><a href="tp10.html" class="ev" title="TP 10">10</a></nav>
+</div><div class="progres"><i></i></div></div>
+
+<header class="ouverture">
+  <p class="surtitre">TP 4 · Ocean Fest · 1h30</p>
+  <h1>Créer une interface responsive</h1>
+  <p class="chapeau">Flexbox, Grid et media queries : une même page qui s’adapte du téléphone au grand écran.</p>
+  <div class="liens"><a class="plein" href="../tp/TP04_Sujet.pdf">Sujet (PDF)</a><a href="../index.html#tp04">Fiche du TP</a></div>
+  <p class="indice">Faites défiler : le schéma de droite s’anime à chaque étape. Flèches ← → du clavier possibles.</p>
+</header>
+
+<main class="recit">
+  <div class="etapes">
+    <section class="etape"><span class="num">Étape 1 / 6</span><h2>Flexbox : une ligne, deux extrémités</h2><p>Flexbox range des éléments sur <strong>une</strong> dimension. Pour la barre de navigation : la marque à gauche, le menu à droite.</p><p><code>display: flex; justify-content: space-between;</code></p></section>
+    <section class="etape"><span class="num">Étape 2 / 6</span><h2>Grid : lignes et colonnes</h2><p>Grid organise en <strong>deux</strong> dimensions. Trois cartes de même largeur :</p><p><code>display: grid; grid-template-columns: repeat(3, 1fr);</code></p><div class="astuce">Flexbox pour aligner une rangée, Grid pour une grille.</div></section>
+    <section class="etape"><span class="num">Étape 3 / 6</span><h2>Media query : changer de règle à 700 px</h2><p>Une <code>@media (max-width: 700px)</code> n’applique ses règles que sous cette largeur. Ici : 3 colonnes → 1 colonne, menu en colonne.</p><p>Faites glisser la largeur de la fenêtre simulée.</p></section>
+    <section class="etape"><span class="num">Étape 4 / 6</span><h2>rem : des tailles qui suivent</h2><p>Le <code>rem</code> vaut la taille de police de la racine (16 px par défaut). En changeant une seule valeur, tout s’adapte, et les préférences d’accessibilité de l’utilisateur sont respectées.</p></section>
+    <section class="etape"><span class="num">Étape 5 / 6</span><h2>Focus visible et contraste</h2><p>Au clavier, la touche Tab déplace le focus. Il doit toujours être <strong>visible</strong> (<code>:focus-visible</code>). Le texte doit aussi contraster assez avec son fond.</p></section>
+    <section class="etape"><span class="num">Étape 6 / 6</span><h2>La balise viewport</h2><p>Sans <code>&lt;meta name="viewport" ...&gt;</code>, le téléphone fait comme s’il avait un écran de 980 px et réduit tout : votre media query ne se déclenche jamais.</p></section>
+  </div>
+  <div class="scene-col">
+    <div class="scene" role="img" aria-label="Schéma animé du TP 4">
+
+<div class="pan on" data-only="0">
+  <div class="nav-demo"><span>Ocean Fest</span><ul><li>Accueil</li><li>À propos</li><li>Contact</li></ul></div>
+  <div class="fl-info"><span>← marque</span><span>menu →</span></div>
+  <div class="code" style="margin-top:.8rem;font-size:.8rem"><span class="ln">nav {</span><span class="ln">  <span class="a">display</span>: <span class="v">flex</span>;</span><span class="ln">  <span class="a">justify-content</span>: <span class="v">space-between</span>;</span><span class="ln">  <span class="a">align-items</span>: <span class="v">center</span>;</span><span class="ln">}</span></div>
+</div>
+<div class="pan" data-only="1">
+  <div class="grid3"><div class="cd rev" data-at="1" style="--i:0">Carte 1</div><div class="cd rev" data-at="1" style="--i:1">Carte 2</div><div class="cd rev" data-at="1" style="--i:2">Carte 3</div></div>
+  <div class="code" style="margin-top:1rem;font-size:.8rem"><span class="ln">.cards {</span><span class="ln">  <span class="a">display</span>: <span class="v">grid</span>;</span><span class="ln">  <span class="a">grid-template-columns</span>: <span class="v">repeat(3, 1fr)</span>;</span><span class="ln">  <span class="a">gap</span>: <span class="v">1rem</span>;</span><span class="ln">}</span></div>
+</div>
+<div class="pan" data-only="2">
+  <div class="bp-mark">Largeur simulée : <b id="wv">1280</b> px · seuil <b>700</b> px</div>
+  <input type="range" id="wr" min="320" max="1280" value="1280" style="width:100%" aria-label="Largeur de la fenêtre simulée">
+  <div class="frame-w" id="fw" style="margin-top:.6rem">
+    <div class="nv"><span>Ocean Fest</span><ul><li>Accueil</li><li>À propos</li><li>Contact</li></ul></div>
+    <div class="gr"><div>Carte 1</div><div>Carte 2</div><div>Carte 3</div></div>
+  </div>
+  <div class="code" style="margin-top:.6rem;font-size:.75rem"><span class="ln">@media (<span class="a">max-width</span>: <span class="v">700px</span>) {</span><span class="ln">  .cards { <span class="a">grid-template-columns</span>: <span class="v">1fr</span>; }</span><span class="ln">}</span></div>
+</div>
+<div class="pan" data-only="3">
+  <div class="sl" style="display:grid;grid-template-columns:6rem 1fr 4rem;gap:.5rem;align-items:center"><span>html</span><input type="range" id="rr" min="12" max="24" value="16"><b id="rv">16 px</b></div>
+  <div class="rem-box" style="margin-top:.8rem"><p class="t" id="rt1" style="font-size:2rem;font-weight:700;color:var(--marine)">Titre 2 rem</p><p class="t" id="rt2" style="font-size:1rem">Texte 1 rem : suit la racine.</p><p style="margin:.4rem 0 0;font-size:14px;color:var(--ko)">Texte en 14 px : ne bouge pas.</p></div>
+  <p class="indice" style="margin-top:.6rem">Taille réelle du titre : <b id="rt3">32 px</b></p>
+</div>
+<div class="pan" data-only="4">
+  <p class="titre-pan">Navigation au clavier (Tab)</p>
+  <div class="fo" id="fo"><a href="#" onclick="return false">Accueil</a><a href="#" onclick="return false">À propos</a><a href="#" onclick="return false">Contact</a></div>
+  <p class="titre-pan" style="margin-top:1rem">Contraste texte / fond</p>
+  <div class="ct-pair"><div style="background:#fff;color:#9aa5b1;border:1px solid var(--filet)">Gris clair sur blanc<br><span class="ko">2,5 : insuffisant ✗</span></div><div style="background:#fff;color:#1f2933;border:1px solid var(--filet)">Gris foncé sur blanc<br><span class="ok">14 : très bon ✓</span></div></div>
+  <p class="indice" style="margin-top:.6rem">Seuil WCAG AA : 4,5 pour du texte courant.</p>
+</div>
+<div class="pan" data-only="5">
+  <div class="phones">
+    <div><div class="phone sans"><div class="in"><div class="nv">Ocean Fest</div>Carte 1 · Carte 2 · Carte 3</div></div><div class="cap ko">sans viewport</div></div>
+    <div><div class="phone avec"><div class="in"><div class="nv">Ocean Fest</div><p>Carte 1</p><p>Carte 2</p><p>Carte 3</p></div></div><div class="cap ok">avec viewport</div></div>
+  </div>
+  <div class="code" style="margin-top:.8rem;font-size:.72rem"><span class="ln">&lt;<span class="k">meta</span> <span class="a">name</span>=<span class="v">"viewport"</span> <span class="a">content</span>=<span class="v">"width=device-width, initial-scale=1"</span>&gt;</span></div>
+</div>
+
+    </div>
+    <div class="scene-cmd">
+      <button type="button" id="prec" aria-label="Étape précédente">←</button>
+      <div class="points" role="group" aria-label="Étapes"></div>
+      <button type="button" id="suiv" aria-label="Étape suivante">→</button>
+    </div>
+  </div>
+</main>
+
+<div class="fin"><a href="tp03.html">← TP 3</a><a href="tp05.html">TP 5 →</a></div>
+<footer class="pied">Assist. Prof. Emanuela Boros · La Rochelle Université · Développement web</footer>
+<script>
+
+(function () {
+  function g(id) { return document.getElementById(id); }
+  var wr = g('wr'), fw = g('fw');
+  function maj() {
+    var w = +wr.value; g('wv').textContent = w;
+    fw.style.width = Math.min(100, w / 1280 * 100) + '%';
+    fw.classList.toggle('petit', w <= 700);
+  }
+  wr.addEventListener('input', maj); maj();
+  var tween;
+  document.addEventListener('etape', function (e) {
+    if (e.detail === 2) {
+      clearInterval(tween); var v = 1280; wr.value = v; maj();
+      tween = setInterval(function () { v -= 14; if (v <= 400) { v = 400; clearInterval(tween); } wr.value = v; maj(); }, 25);
+    } else clearInterval(tween);
+    if (e.detail === 4) {
+      var links = document.querySelectorAll('#fo a'), i = 0; clearInterval(window.__foc);
+      window.__foc = setInterval(function () { links.forEach(function (l, k) { l.classList.toggle('foc', k === i); }); i = (i + 1) % 4; if (i === 3) { links.forEach(function (l) { l.classList.remove('foc'); }); i = 0; } }, 900);
+    } else { clearInterval(window.__foc); }
+  });
+  g('rr').addEventListener('input', function () {
+    var v = +this.value; g('rv').textContent = v + ' px';
+    document.querySelector('#rt1').style.fontSize = (2 * v) + 'px';
+    document.querySelector('#rt2').style.fontSize = v + 'px';
+    g('rt3').textContent = (2 * v) + ' px';
+  });
+})();
+
+</script>
+<script src="anim.js"></script>
+</body>
+</html>

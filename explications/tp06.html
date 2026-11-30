@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TP 06 · Découvrir JavaScript et les événements · explication animée</title>
+<meta name="description" content="Variables, conditions, fonctions et événements : un thème nuit/jour et un cycle d’artistes.">
+<link rel="stylesheet" href="anim.css">
+<style>
+
+.site { border-radius: 10px; padding: 1rem; background: #fff; color: #1f2933; transition: background .5s, color .5s; border: 1px solid var(--filet); }
+.site.nuit { background: #0f1b2d; color: #e6edf5; } .site.nuit a { color: #7cc4ff; }
+.site h3 { margin: 0 0 .4rem; color: inherit; }
+.state { margin-top: .6rem; font-size: .8rem; display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.tab { display: flex; gap: .4rem; margin: .5rem 0; } .tab div { flex: 1; border: 2px solid var(--filet); border-radius: 8px; text-align: center; padding: .4rem .2rem; font-size: .85rem; background: #fff; transition: all .4s; }
+.tab div small { display: block; color: var(--gris); } .tab div.cur { border-color: var(--bleu); background: var(--pale); transform: translateY(-4px); font-weight: 700; }
+.msg { min-height: 2.2rem; border: 1px dashed var(--bleu); border-radius: 6px; padding: .4rem .6rem; background: #fff; margin: .5rem 0; font-weight: 700; color: var(--marine); }
+.cons { background: #1b1f27; color: #e6edf5; border-radius: 8px; font-family: ui-monospace, Menlo, monospace; font-size: .78rem; padding: .6rem; min-height: 6rem; line-height: 1.6; }
+.cons .e { color: #ff8a80; } .cons .i { color: #9be39b; }
+.ln-n { color: #6b7a8c; }
+
+</style>
+</head>
+<body>
+<div class="barre"><div class="in">
+  <a href="../index.html#tp06">← Retour au cours</a>
+  <nav class="nav-tp" aria-label="Autres TP"><a href="tp01.html" title="TP 1">1</a><a href="tp02.html" title="TP 2">2</a><a href="tp03.html" title="TP 3">3</a><a href="tp04.html" title="TP 4">4</a><a href="tp05.html" class="ev" title="TP 5">5</a><a href="tp06.html" aria-current="page" title="TP 6">6</a><a href="tp07.html" title="TP 7">7</a><a href="tp08.html" title="TP 8">8</a><a href="tp09.html" title="TP 9">9</a><a href="tp10.html" class="ev" title="TP 10">10</a></nav>
+</div><div class="progres"><i></i></div></div>
+
+<header class="ouverture">
+  <p class="surtitre">TP 6 · Ocean Fest · 1h30</p>
+  <h1>Découvrir JavaScript et les événements</h1>
+  <p class="chapeau">Variables, conditions, fonctions et événements : un thème nuit/jour et un cycle d’artistes.</p>
+  <div class="liens"><a class="plein" href="../tp/TP06_Sujet.pdf">Sujet (PDF)</a><a href="../index.html#tp06">Fiche du TP</a></div>
+  <p class="indice">Faites défiler : le schéma de droite s’anime à chaque étape. Flèches ← → du clavier possibles.</p>
+</header>
+
+<main class="recit">
+  <div class="etapes">
+    <section class="etape"><span class="num">Étape 1 / 7</span><h2>Brancher un fichier JavaScript</h2><p>JavaScript vit dans un fichier à part, chargé en fin de page avec <code>defer</code> : le script s’exécute une fois le HTML lu, donc les éléments existent.</p><p><code>&lt;script src="script.js" defer&gt;&lt;/script&gt;</code></p></section>
+    <section class="etape"><span class="num">Étape 2 / 7</span><h2>La console : votre meilleur ami</h2><p><code>console.log(...)</code> écrit dans la console (F12). C’est ainsi qu’on vérifie que le script tourne et qu’on observe les valeurs.</p></section>
+    <section class="etape"><span class="num">Étape 3 / 7</span><h2>Variables et tableau</h2><p><code>const</code> pour une valeur qui ne change pas, <code>let</code> pour une valeur qui évolue. Un tableau range des valeurs numérotées à partir de <strong>0</strong>.</p></section>
+    <section class="etape"><span class="num">Étape 4 / 7</span><h2>Événement : le clic déclenche une fonction</h2><p><code>addEventListener('click', fonction)</code> : « quand ce bouton est cliqué, exécute cette fonction ». Essayez le bouton.</p></section>
+    <section class="etape"><span class="num">Étape 5 / 7</span><h2>Un booléen et une condition</h2><p>Un booléen mémorise l’état (<code>true</code> / <code>false</code>). Une condition <code>if</code> choisit quoi faire : alterner la classe <code>nuit</code> sur <code>body</code> et changer le texte du bouton.</p></section>
+    <section class="etape"><span class="num">Étape 6 / 7</span><h2>Parcourir les artistes</h2><p>Un <strong>indice</strong> avance à chaque clic. Quand il dépasse le dernier élément, il retourne à 0 : <code>indice = (indice + 1) % artistes.length</code>.</p></section>
+    <section class="etape"><span class="num">Étape 7 / 7</span><h2>Lire une erreur, c’est apprendre</h2><p>Un sélecteur faux (<code>#themes</code> au lieu de <code>#theme</code>) donne <code>null</code> et la console affiche une erreur avec le numéro de ligne. Lisez-la : elle dit presque toujours où chercher.</p></section>
+  </div>
+  <div class="scene-col">
+    <div class="scene" role="img" aria-label="Schéma animé du TP 6">
+
+<div class="pan on" data-only="0,1">
+  <div class="code" style="font-size:.78rem"><span class="ln c">&lt;!-- index.html --&gt;</span><span class="ln">&lt;<span class="k">script</span> <span class="a">src</span>=<span class="v">"script.js"</span> <span class="a">defer</span>&gt;&lt;/<span class="k">script</span>&gt;</span><span class="ln c">// script.js</span><span class="ln rev" data-at="1">console.<span class="f">log</span>(<span class="v">"Ocean Fest est prêt"</span>);</span></div>
+  <div class="cons rev" data-at="1" style="margin-top:.8rem"><div class="ln-n">Console</div><div class="i">Ocean Fest est prêt</div></div>
+  <p class="indice" style="margin-top:.8rem">defer : le script attend que la page soit lue.</p>
+</div>
+<div class="pan" data-only="2">
+  <div class="code" style="font-size:.85rem"><span class="ln"><span class="k">const</span> artistes = [<span class="v">"Ada"</span>, <span class="v">"Bo"</span>, <span class="v">"Cléo"</span>];</span><span class="ln"><span class="k">let</span> indice = <span class="v">0</span>;</span></div>
+  <div class="tab"><div class="rev" data-at="2" style="--i:0">artistes[0]<small>"Ada"</small></div><div class="rev" data-at="2" style="--i:1">artistes[1]<small>"Bo"</small></div><div class="rev" data-at="2" style="--i:2">artistes[2]<small>"Cléo"</small></div></div>
+  <p class="indice">artistes.length vaut 3, mais le dernier indice est 2.</p>
+</div>
+<div class="pan" data-only="3,4">
+  <div class="site" id="site"><h3>Ocean Fest</h3><p style="margin:.2rem 0 .6rem">Festival culturel à <a href="#" onclick="return false">La Rochelle</a>.</p><button type="button" class="demo-btn" id="bn">Mode nuit</button></div>
+  <div class="state"><span>nuit = <b id="vn">false</b></span><span class="chip" id="cm">clic → fonction basculer()</span></div>
+  <div class="code rev" data-at="4" style="margin-top:.6rem;font-size:.72rem"><span class="ln"><span class="k">let</span> nuit = <span class="v">false</span>;</span><span class="ln">bouton.<span class="f">addEventListener</span>(<span class="v">"click"</span>, () =&gt; {</span><span class="ln">  nuit = !nuit;</span><span class="ln">  document.body.classList.<span class="f">toggle</span>(<span class="v">"nuit"</span>, nuit);</span><span class="ln">  bouton.textContent = nuit ? <span class="v">"Mode jour"</span> : <span class="v">"Mode nuit"</span>;</span><span class="ln">});</span></div>
+</div>
+<div class="pan" data-only="5">
+  <div class="tab" id="tab2"><div>0<small>Ada</small></div><div>1<small>Bo</small></div><div>2<small>Cléo</small></div></div>
+  <div class="msg" id="msg">Cliquez sur le bouton</div>
+  <button type="button" class="demo-btn" id="bn2">Voir le prochain artiste</button>
+  <p class="indice" style="margin-top:.6rem">indice = <b id="vi">0</b> · après 2, retour à 0</p>
+</div>
+<div class="pan" data-only="6">
+  <div class="code" style="font-size:.8rem"><span class="ln"><span class="ln-n">12 </span><span class="k">const</span> bouton = document.<span class="f">querySelector</span>(<span class="v hl" id="er" style="display:inline-block">"#themes"</span>);</span><span class="ln"><span class="ln-n">13 </span>bouton.<span class="f">addEventListener</span>(<span class="v">"click"</span>, basculer);</span></div>
+  <div class="cons" style="margin-top:.8rem"><div class="ln-n">Console</div><div class="e">Uncaught TypeError: Cannot read properties of null</div><div class="e">(reading 'addEventListener') at script.js:13</div></div>
+  <p class="indice" style="margin-top:.8rem">null = « je n’ai rien trouvé avec ce sélecteur ».</p>
+</div>
+
+    </div>
+    <div class="scene-cmd">
+      <button type="button" id="prec" aria-label="Étape précédente">←</button>
+      <div class="points" role="group" aria-label="Étapes"></div>
+      <button type="button" id="suiv" aria-label="Étape suivante">→</button>
+    </div>
+  </div>
+</main>
+
+<div class="fin"><a href="tp05.html">← TP 5</a><a href="tp07.html">TP 7 →</a></div>
+<footer class="pied">Assist. Prof. Emanuela Boros · La Rochelle Université · Développement web</footer>
+<script>
+
+(function () {
+  function g(id) { return document.getElementById(id); }
+  var nuit = false;
+  g('bn').addEventListener('click', function () {
+    nuit = !nuit; g('site').classList.toggle('nuit', nuit); g('vn').textContent = nuit; this.textContent = nuit ? 'Mode jour' : 'Mode nuit';
+  });
+  var art = ['Ada', 'Bo', 'Cléo'], i = 0, cells = document.querySelectorAll('#tab2 div');
+  function show(k) { cells.forEach(function (c, j) { c.classList.toggle('cur', j === k); }); }
+  g('bn2').addEventListener('click', function () { g('msg').textContent = 'Prochain artiste : ' + art[i]; show(i); g('vi').textContent = i; i = (i + 1) % art.length; });
+})();
+
+</script>
+<script src="anim.js"></script>
+</body>
+</html>
