@@ -256,3 +256,10 @@ $$(".term").forEach(t => {
 });
 $$("[data-var-out]").forEach(sp => { sp.render = () => sp.textContent = vars[sp.dataset.varOut]; sp.render(); });
 $$(".vars input").forEach(inp => inp.addEventListener("input", () => $$("[data-var-out]").forEach(s => s.render())));
+
+/* ---------- boutons « Copier » ---------- */
+$$("button.copy").forEach(b => b.onclick = async () => {
+  const src = b.parentElement.querySelector("pre, code");
+  try { await navigator.clipboard.writeText(src.textContent); b.textContent = "Copié !"; } catch { b.textContent = "Ctrl+C à la main"; }
+  setTimeout(() => b.textContent = "Copier", 1500);
+});
