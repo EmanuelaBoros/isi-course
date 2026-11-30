@@ -491,7 +491,7 @@ pj_schema = schema([("especes",[("id","pk","clé"),("nom","",""),("type1","","")
   ("pokemons",[("id","pk","clé"),("surnom","",""),("niveau","",""),("espece_id","fk","→ especes.id"),("dresseur_id","fk","→ dresseurs.id")]),
   ("combats",[("id","pk","clé"),("vainqueur_id","fk","→ pokemons.id"),("perdant_id","fk","→ pokemons.id"),("date_combat","","")])])
 
-pj_pas = pas([("Trouver les infos de votre serveur", "Sur une VM R192, ouvrez la page indiquée plus bas et récupérez vos identifiants par mail.", None),
+pj_pas = pas([("Récupérer vos identifiants", "Sur une VM R192, demandez à la page des serveurs vos informations de connexion : vous les recevez par mail (voir « D'abord : récupérer vos identifiants » plus bas).", None),
  ("Vous connecter en SSH", "Ouvrez un [[terminal]] et tapez la commande <code>ssh</code> avec votre port.", None),
  ("Installer Apache", "Deux commandes pour installer le logiciel qui sert vos pages.", None),
  ("Vérifier que le serveur répond", "Ouvrez l'adresse de votre serveur dans le navigateur : vous voyez la page « Apache2 Default Page ».", None),
@@ -545,8 +545,20 @@ proj_body = f"""
 <div class="controls"><button class="btn sm" data-seq="pc,gw,ct" data-tag="SSH" data-cap="SSH / SFTP : port 22xxx → on travaille dans le conteneur et on dépose les fichiers.">SSH / SFTP · port 22xxx</button>
 <button class="btn sm" data-seq="pc,gw,ct,gw,pc" data-tag="WEB" data-cap="HTTP : port 80xx → votre navigateur demande la page, le conteneur la renvoie.">HTTP · port 80xx</button>
 <button class="btn sm" data-seq="ct,db,ct" data-tag="SQL" data-cap="Connexion SQL : votre PHP interroge la base de données.">Connexion SQL</button></div></div>
-<h3>Comment connaître son serveur ?</h3>
-<p>Depuis une machine virtuelle Ubuntu R192, ouvrez dans un navigateur <a href="http://10.192.12.11:8443/">http://10.192.12.11:8443/</a>. Donnez votre adresse mail étudiante : vous recevez par mail vos informations de connexion. <strong>Entrez-les ci-dessous</strong> : toutes les commandes de la page se personnalisent (enregistré uniquement dans votre navigateur).</p>
+<h3>D'abord : récupérer vos identifiants</h3>
+<p>Vous n'avez rien à installer ni à créer : <strong>votre serveur existe déjà</strong>. Il suffit de demander ses informations de connexion.</p>
+{pas([("Allumer une machine virtuelle R192", "Démarrez une machine « <strong>ULR – Ubuntu 22.04 – R.192</strong> » (login <code>tpuser</code>, mot de passe <code>tpuser</code>). Seule cette machine peut accéder à l'adresse suivante.", None),
+      ("Ouvrir la page des serveurs", "Dans le navigateur de la VM, ouvrez <a href=\"http://10.192.12.11:8443/\">http://10.192.12.11:8443/</a>.", None),
+      ("Donner votre adresse mail étudiante", "Saisissez votre adresse mail étudiante : vous recevez <strong>par mail</strong> vos informations de connexion.", "Pas de mail au bout de quelques minutes ? Vérifiez vos courriers indésirables, puis demandez à l'enseignant."),
+      ("Noter les informations reçues", "Recopiez-les dans les cases ci-dessous (elles ne quittent pas votre navigateur) : le numéro de votre serveur, votre mot de passe et vos deux ports.", None)])}
+<div class="card"><div class="lbl">Ce que le mail doit vous donner</div>
+<table class="t"><thead><tr><th>Information</th><th>Exemple (serveur n° 42)</th><th>Sert à</th></tr></thead><tbody>
+<tr><td>Votre serveur</td><td><code>etu042</code></td><td>savoir de quel serveur il s'agit</td></tr>
+<tr><td>Votre login</td><td><code>etudiant</code></td><td>se connecter (SSH, SFTP)</td></tr>
+<tr><td>Votre mot de passe</td><td><em>personnel</em></td><td>se connecter (SSH, SFTP)</td></tr>
+<tr><td>Votre port SSH/SFTP</td><td><code>22042</code></td><td>commande <code>ssh</code> et FileZilla</td></tr>
+<tr><td>Votre port web</td><td><code>8042</code></td><td>ouvrir votre site dans le navigateur</td></tr></tbody></table></div>
+<div class="callout info"><p>Le numéro (ici 42) est <strong>le vôtre</strong> : il remplace les « xx » partout dans ce guide. Si une information manque dans votre mail, demandez-la à l'enseignant avant de continuer.</p></div>
 <div class="card vars"><label>Votre port SSH/SFTP (22xxx)<input data-var="ssh" placeholder="ex : 22042"></label><label>Votre port web (80xx)<input data-var="http" placeholder="ex : 8042"></label></div>
 <div class="callout info"><strong>Que veulent dire les « xx » ?</strong> Ce sont les chiffres de <em>votre numéro de serveur</em> (vous le trouvez dans le mail reçu). Exemple avec le serveur n°&nbsp;<strong>42</strong> : conteneur <code>etu042</code> · port SSH/SFTP <code>22042</code> · port web <code>8042</code> (donc <code>http://10.192.12.11:8042/</code>). Avec un autre numéro, les chiffres changent : <strong>recopiez toujours les valeurs de votre mail</strong>, pas celles de l'exemple.</div>
 <h3>Se connecter en [[SSH]]</h3>
