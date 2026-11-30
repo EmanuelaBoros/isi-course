@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Projet · ISI L1 · La Rochelle Université</title>
+<meta name="description" content="Introduction aux Systèmes Informatiques : comprendre pas à pas ce qu'il faut faire dans les TP et le projet, avec des animations.">
+<link rel="stylesheet" href="css/site.css">
+<script src="js/site.js" defer></script>
+</head>
+<body>
+<div id="progress"></div>
+<header class="topbar"><div class="in"><a class="brand" href="index.html">🧭 ISI · L1</a><nav><a href="index.html">Accueil</a><a href="tp-pokemons.html">TP Pokémons</a><a href="tp-autoecole.html">TP Auto-école</a><a href="projet.html" class=on>Projet</a></nav></div></header>
+
+<div class="wrap hero"><div class="kicker">TP final et TE · Licence 1</div><h1>Site web, base de données et serveur web <em>pour de vrai</em> 🌍</h1><p class="lead">Vous réutilisez ce que vous avez fait pendant les deux derniers TP et vous mettez en place un projet web <strong>complet</strong> : finaliser le site (HTML + CSS + JS), le connecter à une nouvelle base de données, et apprendre à vous connecter à un serveur web et à le paramétrer.</p><div class="chips"><span class="chip">Ubuntu 22.04 · R.192</span><span class="chip">SSH · SFTP · Apache</span><span class="chip">HTML · CSS · JS · SQL</span></div><p style="margin-top:1.2rem"><a class="btn" href="#archi">Commencer ↓</a> <a class="btn ghost" href="sujets/projet-2026.pdf">📄 Sujet officiel (PDF)</a></p></div>
+<div class="wrap layout">
+<aside class="side"><a href="#archi">0 · Vue d'ensemble</a><a href="#serveur">1 · Votre serveur</a><a href="#apache">2 · Installer Apache</a><a href="#visu">3 · Visualiser</a><a href="#deposer">3b · Déposer vos fichiers</a><a href="#site">4 · Créer le site</a><a href="#bdd">5 · La base PROF</a><a href="#css">6 · Style</a><a href="#rendu">7 · Mise en ligne</a></aside>
+<main>
+<section class="step rv" id="archi"><h2>Vue d'ensemble</h2>
+<div class="callout err"><strong>Machines virtuelles :</strong> utilisez « <strong>ULR – Ubuntu 22.04 – R.192</strong> » (login <code>tpuser</code>, mot de passe <code>tpuser</code>). <strong>Seuls vos serveurs sont pérennes : les VM R192 sont réinitialisées à chaque déconnexion !</strong> Ne gardez rien d'important dessus.</div>
+<p class="lead">Une page web est la partie émergée d'un iceberg : c'est l'<strong>UI</strong> qui permet la communication entre un internaute et un système d'information. Le <strong>front end</strong> réagit aux événements (clic, scroll…) en modifiant la page ou en envoyant des informations au serveur ; le <strong>back end</strong> (PHP ici) interroge la base de données et renvoie les résultats.</p>
+<h3>Qui fait quoi ?</h3>
+<div class="legend"><span style="--c:var(--orange)"><strong>Orange</strong> : à créer par vous (HTML + CSS)</span><span style="--c:var(--blue)"><strong>Bleu</strong> : fourni, <u>ne pas modifier</u> (JS)</span><span style="--c:var(--green)"><strong>Vert</strong> : fourni, <u>à modifier</u> (PHP)</span></div>
+<div class="card"><div class="flow" data-flow>
+<div class="nodes">
+<div class="node mine" data-node="page"><b>index.html</b><small>votre page</small></div>
+<div class="node" data-node="js"><b>js/script.js</b><small>fourni</small></div>
+<div class="node" data-node="php"><b>Programme PHP</b><small>sur le serveur · fourni</small></div>
+<div class="node" data-node="db"><b>Base MariaDB</b><small>BDD PROF · boa11.univ-lr.fr</small></div>
+</div><div class="packet">1</div></div>
+<p class="caption">&nbsp;</p>
+<ol class="steps"><li data-n="1" data-from="page" data-to="js" data-cap="① Votre page → le programme JS récupère la requête"><span class="n">1</span><span>Vous saisissez une requête SQL et cliquez sur « Exécuter »</span></li><li data-n="2" data-from="js" data-to="php" data-cap="② Requête HTTP (POST) vers le serveur"><span class="n">2</span><span>Le programme JS envoie la requête au programme PHP du serveur</span></li><li data-n="3" data-from="php" data-to="db" data-cap="③ PHP pose la question à la base"><span class="n">3</span><span>Le programme PHP interroge la base de données</span></li><li data-n="4" data-from="db" data-to="php" data-cap="④ La base répond"><span class="n">4</span><span>La base renvoie le résultat au PHP</span></li><li data-n="5" data-from="php" data-to="js" data-cap="⑤ Réponse HTTP au format JSON"><span class="n">5</span><span>Le PHP transmet le résultat au JS, au format JSON</span></li><li data-n="6" data-from="js" data-to="page" data-cap="⑥ Le JS construit le tableau dans votre page"><span class="n">6</span><span>Le JS exploite le résultat et l&#x27;affiche dans votre page</span></li></ol>
+<div class="controls"><button class="btn play">▶ Lire l'animation</button><button class="btn ghost next">Étape suivante →</button><span class="chip">Orange : la requête part · Vert : la réponse revient</span></div></div>
+<div class="callout info">Sur Moodle, un <strong>.zip</strong> contient l'arborescence à mettre en place et le programme JavaScript <code>gestionFormulaire.js</code>.</div></section>
+
+<section class="step rv" id="serveur"><h2>1 · Mettre en place votre serveur</h2>
+<p class="lead">Chaque étudiant a un <strong>serveur virtuel personnel</strong> (un « conteneur » <code>etuXXX</code>). Pour que votre site fonctionne : il doit être <strong>déposé sur un serveur web</strong>, se connecter à une base accessible <em>uniquement</em> depuis le réseau <code>10.192.0.0</code>, et être visualisé depuis une machine R192.</p>
+<div class="card"><div class="seqbox net">
+<div class="node" data-node="pc"><b>💻 Votre machine</b><small>réseau 10.192.150.0/16</small></div>
+<div class="node" data-node="gw"><b>🚪 Passerelle</b><small>10.192.12.11</small></div>
+<div class="node" data-node="ct"><b>📦 Conteneur etu0xx</b><small>Apache · /var/www/html</small></div>
+<div class="node" data-node="db"><b>🗄️ Serveur BDD</b><small>même machine</small></div>
+<div class="packet">·</div></div>
+<p class="caption">Cliquez sur un protocole pour voir le trajet.</p>
+<div class="controls"><button class="btn sm" data-seq="pc,gw,ct" data-tag="SSH" data-cap="SSH / SFTP : port 22xxx → on travaille dans le conteneur et on dépose les fichiers.">SSH / SFTP · port 22xxx</button>
+<button class="btn sm" data-seq="pc,gw,ct,gw,pc" data-tag="WEB" data-cap="HTTP : port 80xx → votre navigateur demande la page, le conteneur la renvoie.">HTTP · port 80xx</button>
+<button class="btn sm" data-seq="ct,db,ct" data-tag="SQL" data-cap="Connexion SQL : votre PHP interroge la base de données.">Connexion SQL</button></div></div>
+<h3>Comment connaître son serveur ?</h3>
+<p>Depuis une machine virtuelle Ubuntu R192, ouvrez dans un navigateur <a href="http://10.192.12.11:8443/">http://10.192.12.11:8443/</a>. Donnez votre adresse mail étudiante : vous recevez par mail vos informations de connexion. <strong>Entrez-les ci-dessous</strong> : toutes les commandes de la page se personnalisent (enregistré uniquement dans votre navigateur).</p>
+<div class="card vars"><label>Votre port SSH/SFTP (22xxx)<input data-var="ssh" placeholder="ex : 22042"></label><label>Votre port web (80xx)<input data-var="http" placeholder="ex : 8042"></label></div>
+<h3>Se connecter en SSH</h3>
+<p>Depuis un terminal : saisissez votre mot de passe quand il est demandé. <strong>Aucun caractère ne s'affiche pendant la saisie, c'est normal.</strong></p>
+<div class="card"><div class="term" data-lines="$ ssh -p {ssh} etudiant@10.192.12.11|etudiant@10.192.12.11&#x27;s password: |Welcome to Ubuntu 22.04 LTS|etudiant@etu0xx:~$ "><pre></pre></div><div class="controls"><button class="btn sm typebtn">▶ Voir la commande</button></div></div>
+<div class="callout"><strong>À retenir :</strong> utilisez uniquement votre port SSH/SFTP et votre port web · ne partagez pas votre mot de passe · votre site est dans <code>/var/www/html</code> · la base est accessible via <code>10.192.12.11</code>.</div></section>
+
+<section class="step rv" id="apache"><h2>2 · Installer votre serveur web (Apache)</h2>
+<p class="lead">Pour que votre serveur devienne un serveur web, installez un service web : <a href="https://httpd.apache.org/">Apache</a>. Une fois connecté en SSH :</p>
+<div class="card"><div class="term" data-lines="$ sudo apt update|Reading package lists... Done|$ sudo apt install apache2|Setting up apache2 ...|$ sudo systemctl status apache2|● apache2.service - The Apache HTTP Server|     Active: active (running)"><pre></pre></div><div class="controls"><button class="btn sm typebtn">▶ Voir la commande</button></div></div>
+<h3>Gérer le service</h3>
+<table class="t"><thead><tr><th>Action</th><th>Commande</th></tr></thead><tbody>
+<tr><td>Démarrer</td><td><code>sudo systemctl start apache2</code></td></tr><tr><td>Arrêter</td><td><code>sudo systemctl stop apache2</code></td></tr><tr><td>Redémarrer</td><td><code>sudo systemctl restart apache2</code></td></tr><tr><td>Vérifier son état</td><td><code>sudo systemctl status apache2</code></td></tr></tbody></table></section>
+
+<section class="step rv" id="visu"><h2>3 · Visualiser votre site</h2>
+<p class="lead">Depuis le navigateur de votre machine virtuelle Ubuntu R192 :</p>
+<div class="card"><div class="code" style="font-size:1.05rem">http://10.192.12.11:<span data-var-out="http" style="color:#ffd479"></span>/</div></div>
+<p>Si l'installation s'est bien passée, vous voyez la page « <strong>Apache2 Default Page – It works!</strong> » : c'est le site par défaut d'Apache, que vous allez remplacer.</p></section>
+
+<section class="step rv" id="deposer"><h2>3b · Modifier et déposer le site</h2>
+<div class="grid2"><div><h3>Option A · en ligne de commande</h3>
+<p>Les fichiers sont dans <code>/var/www/html/</code>. Autorisez d'abord votre compte à les modifier, puis remplacez la page d'accueil. Dans nano : <span class="kbd">Ctrl</span>+<span class="kbd">O</span> enregistre, <span class="kbd">Ctrl</span>+<span class="kbd">X</span> quitte.</p>
+<div class="card"><div class="term" data-lines="$ sudo chown -R etudiant:etudiant /var/www/html|$ cd /var/www/html|$ nano index.html"><pre></pre></div><div class="controls"><button class="btn sm typebtn">▶ Voir la commande</button></div></div></div>
+<div><h3>Option B · avec FileZilla (SFTP)</h3>
+<p>Mettre un site « en ligne » = déposer ses fichiers sur le serveur.</p>
+<table class="t"><thead><tr><th>Paramètre</th><th>Valeur</th></tr></thead><tbody><tr><td>Protocole</td><td>SFTP</td></tr><tr><td>Hôte</td><td><code>sftp://10.192.12.11</code></td></tr><tr><td>Port</td><td><strong data-var-out="ssh"></strong> (votre port SSH)</td></tr><tr><td>Identifiant</td><td><code>etudiant</code></td></tr><tr><td>Mot de passe</td><td>celui reçu par mail</td></tr><tr><td>Répertoire distant</td><td><code>/var/www/html/</code></td></tr></tbody></table></div></div></section>
+
+<section class="step rv" id="site"><h2>4 · Créer votre site (HTML + CSS)</h2>
+<p class="lead">Reprenez et adaptez la page du TP précédent. Elle doit permettre à l'internaute de choisir une requête SQL à consulter. <strong>Le formulaire ne doit pas se limiter à un champ texte</strong> (docs : <a href="https://developer.mozilla.org/fr/docs/Web/HTML/Reference/Elements/form">form</a>, <a href="https://developer.mozilla.org/fr/docs/Web/HTML/Reference/Elements/input">input</a>, <a href="https://www.w3schools.com/html/html_forms.asp">W3Schools</a>). Votre page doit aussi être <strong>valide</strong> (<a href="https://validator.w3.org/">validator.w3.org</a>) et afficher <strong>votre nom</strong>. Cochez le cahier des charges :</p>
+<div class="builder" data-prefix="ISI">
+<div><ul class="reqs"><li><label><input type="checkbox" data-req="defer" data-msg="Script non lié correctement (defer manquant)"><span>Script <code>gestionFormulaire.js</code> lié avec <code>defer</code></span></label></li><li><label><input type="checkbox" data-req="nom" data-msg="Nom de l&#x27;étudiant absent de la page"><span>Votre <strong>nom</strong> est affiché dans la page</span></label></li><li><label><input type="checkbox" data-req="form" data-msg="Élément introuvable : form.formulairePourBDProf"><span>Un formulaire de classe <code>formulairePourBDProf</code></span></label></li><li><label><input type="checkbox" data-req="select" data-msg="Élément introuvable : [name=requete]"><span>Un élément de choix avec <code>name="requete"</code> (pas seulement un champ texte)</span></label></li><li><label><input type="checkbox" data-req="opts" data-msg="Moins de 4 requêtes proposées"><span>Au moins <strong>4 requêtes SELECT</strong>, dont une sur <strong>plusieurs tables</strong> (JOIN)</span></label></li><li><label><input type="checkbox" data-req="bd" data-msg="Élément introuvable : .affichageBD"><span>Un conteneur de classe <code>affichageBD</code> (le JS y met le <code>&lt;table&gt;</code>)</span></label></li><li><label><input type="checkbox" data-req="err" data-msg="Élément introuvable : .affichageDesErreurs"><span>Un conteneur de classe <code>affichageDesErreurs</code></span></label></li></ul>
+<div class="controls"><button class="btn sm all">Tout cocher</button><button class="btn sm ghost none">Tout décocher</button></div></div>
+<div><div class="skel"><div class="ln miss" data-req="defer">&lt;head&gt;</div><div class="ln miss" data-req="defer">  &lt;script src=&quot;gestionFormulaire.js&quot; defer&gt;&lt;/script&gt;</div><div class="ln miss" data-req="defer">  &lt;link rel=&quot;stylesheet&quot; href=&quot;style.css&quot;&gt;</div><div class="ln miss" data-req="defer">&lt;/head&gt;</div><div class="ln miss" data-req="">&lt;body&gt;</div><div class="ln miss" data-req="nom">  &lt;h1&gt;Prénom NOM&lt;/h1&gt;</div><div class="ln miss" data-req="form">  &lt;form class=&quot;formulairePourBDProf&quot;&gt;</div><div class="ln miss" data-req="form select">    &lt;select name=&quot;requete&quot;&gt;</div><div class="ln miss" data-req="form select opts">      &lt;option value=&quot;…&quot;&gt;Choix 1&lt;/option&gt; … ×4 minimum</div><div class="ln miss" data-req="form select">    &lt;/select&gt;</div><div class="ln miss" data-req="form">    &lt;button type=&quot;submit&quot;&gt;Exécuter&lt;/button&gt;</div><div class="ln miss" data-req="form">  &lt;/form&gt;</div><div class="ln miss" data-req="bd">  &lt;div class=&quot;affichageBD&quot;&gt; &lt;!-- le JS y crée le tableau --&gt; &lt;/div&gt;</div><div class="ln miss" data-req="err">  &lt;div class=&quot;affichageDesErreurs&quot;&gt;&lt;/div&gt;</div><div class="ln miss" data-req="">&lt;/body&gt;</div></div>
+<div class="console"><header><span>Éléments</span><b>Console</b><span>Réseau</span></header><div class="out"></div></div></div></div>
+<p>Le programme JS fourni est <em>bavard</em> : avec <span class="kbd">F12</span> → onglet <strong>Console</strong>, rechargez la page, validez le formulaire et observez ce qu'il affiche.</p>
+<h3>Pourquoi <code>defer</code> ?</h3>
+<div class="card deferdemo"><div class="defer-stage">
+<label class="switch"><input type="checkbox"> Ajouter l'attribut <code>defer</code></label>
+<div class="timeline"><div class="cursor"></div></div>
+<p class="caption">&nbsp;</p>
+<div class="console"><header><b>Console</b></header><div class="out"></div></div>
+<div class="controls"><button class="btn ghost play">↻ Rejouer</button></div></div></div></section>
+
+<section class="step rv" id="bdd"><h2>5 · La base de données PROF</h2>
+<p class="lead">La base fournie (hébergée sur <code>boa11.univ-lr.fr</code>) contient plusieurs tables reliées entre elles.</p>
+<div class="schema"><div class="tbl"><h4>especes</h4><ul><li class="pk"><span>id</span><em>clé</em></li><li class=""><span>nom</span><em></em></li><li class=""><span>type1</span><em></em></li><li class=""><span>type2</span><em></em></li><li class=""><span>pv_base</span><em></em></li><li class=""><span>attaque_base</span><em></em></li><li class=""><span>legendaire</span><em>0/1</em></li></ul></div><div class="tbl"><h4>dresseurs</h4><ul><li class="pk"><span>id</span><em>clé</em></li><li class=""><span>nom</span><em></em></li><li class=""><span>ville</span><em></em></li><li class=""><span>badges</span><em></em></li></ul></div><div class="tbl"><h4>pokemons</h4><ul><li class="pk"><span>id</span><em>clé</em></li><li class=""><span>surnom</span><em></em></li><li class=""><span>niveau</span><em></em></li><li class="fk"><span>espece_id</span><em>→ especes.id</em></li><li class="fk"><span>dresseur_id</span><em>→ dresseurs.id</em></li></ul></div><div class="tbl"><h4>combats</h4><ul><li class="pk"><span>id</span><em>clé</em></li><li class="fk"><span>vainqueur_id</span><em>→ pokemons.id</em></li><li class="fk"><span>perdant_id</span><em>→ pokemons.id</em></li><li class=""><span>date_combat</span><em></em></li></ul></div></div>
+<h3>Comment la jointure relie deux tables</h3>
+<p>Une de vos requêtes doit porter sur <strong>plusieurs tables</strong>. Observez comment <code>pokemons.espece_id</code> retrouve sa ligne dans <code>especes</code> :</p>
+<div class="card joindemo" data-fk="pokemons.espece_id" data-pk="especes.id">
+<div class="grid2"><div><div class="lbl">pokemons</div><table class="t" data-l><thead><tr><th>id</th><th>surnom</th><th>niveau</th><th>espece_id</th></tr></thead><tbody><tr data-k="3" data-out="&lt;td&gt;Sparky&lt;/td&gt;&lt;td&gt;12&lt;/td&gt;"><td>1</td><td>Sparky</td><td>12</td><td>3</td></tr><tr data-k="1" data-out="&lt;td&gt;Flamme&lt;/td&gt;&lt;td&gt;20&lt;/td&gt;"><td>2</td><td>Flamme</td><td>20</td><td>1</td></tr><tr data-k="2" data-out="&lt;td&gt;Bulle&lt;/td&gt;&lt;td&gt;15&lt;/td&gt;"><td>3</td><td>Bulle</td><td>15</td><td>2</td></tr></tbody></table></div><div><div class="lbl">especes</div><table class="t" data-r><thead><tr><th>id</th><th>nom</th><th>type1</th></tr></thead><tbody><tr data-k="1" data-out="&lt;td&gt;Salamèche&lt;/td&gt;&lt;td&gt;Feu&lt;/td&gt;"><td>1</td><td>Salamèche</td><td>Feu</td></tr><tr data-k="2" data-out="&lt;td&gt;Carapuce&lt;/td&gt;&lt;td&gt;Eau&lt;/td&gt;"><td>2</td><td>Carapuce</td><td>Eau</td></tr><tr data-k="3" data-out="&lt;td&gt;Pikachu&lt;/td&gt;&lt;td&gt;Électrik&lt;/td&gt;"><td>3</td><td>Pikachu</td><td>Électrik</td></tr></tbody></table></div></div>
+<div style="margin-top:1rem"><div class="lbl">Résultat de la jointure</div>
+<table class="t" data-out><thead><tr><th>surnom</th><th>niveau</th><th>nom (espèce)</th><th>type1</th></tr></thead><tbody></tbody></table></div>
+<div class="controls"><button class="btn run">▶ Voir la jointure en action</button><span class="caption"> </span></div></div></section>
+
+<section class="step rv" id="css"><h2>6 · Mise en forme</h2>
+<p class="lead">Créez une feuille de style : elle doit <strong>obligatoirement modifier la taille et la couleur d'au moins 2 éléments</strong> de votre site. Pour le reste, vous êtes libres : choix artistiques !</p>
+<div class="lab"><div>
+<div class="toggles"><label class="chk"><input type="checkbox" data-cls="color" data-css="header {
+  background: #4f46e5;
+  color: white;
+}"> <span>Modifier la couleur d&#x27;un élément (ex. l&#x27;en-tête)</span></label><label class="chk"><input type="checkbox" data-cls="size" data-css="button {
+  font-size: 1.2rem;
+  padding: .6rem 1.2rem;
+}"> <span>Modifier la taille d&#x27;un élément (ex. le bouton)</span></label><label class="chk"><input type="checkbox" data-cls="zebra" data-css="tbody tr:nth-child(even) {
+  background: #eef0ff;
+}"> <span>Bonus : lignes du tableau alternées</span></label></div>
+<pre class="csscode"></pre></div>
+<div class="mini"><div class="scroll">
+<div class="m-header">Mon site</div>
+<div class="m-form"><input placeholder="requête…" aria-label="requête"><button>Exécuter</button></div>
+<div class="m-err">Erreur : table inconnue</div>
+<table><thead><tr><th>Nom</th><th>Type</th><th>PV</th></tr></thead><tbody><tr><td>Pikachu</td><td>Électrik</td><td>35</td></tr><tr><td>Salamèche</td><td>Feu</td><td>39</td></tr><tr><td>Carapuce</td><td>Eau</td><td>44</td></tr><tr><td>Bulbizarre</td><td>Plante</td><td>45</td></tr><tr><td>Roucool</td><td>Vol</td><td>40</td></tr><tr><td>Rattata</td><td>Normal</td><td>30</td></tr><tr><td>Abra</td><td>Psy</td><td>25</td></tr><tr><td>Machoc</td><td>Combat</td><td>70</td></tr><tr><td>Nidoran</td><td>Poison</td><td>46</td></tr><tr><td>Évoli</td><td>Normal</td><td>55</td></tr></tbody></table>
+<div class="m-footer">© pied de page</div></div></div></div></section>
+
+<section class="step rv" id="rendu"><h2>7 · Mise en ligne et checklist finale</h2>
+<p class="lead">N'oubliez pas de déposer votre site sur votre serveur web. Dernière vérification avant de rendre :</p>
+<div><div><span class="chip">Avancement : <span class="pc"></span></span></div><div class="bar"><i></i></div><ul class="todo-list" id="rendu"><li><label><input type="checkbox"><span>Apache installé et démarré sur mon serveur</span></label></li><li><label><input type="checkbox"><span>Mes fichiers sont dans <code>/var/www/html</code></span></label></li><li><label><input type="checkbox"><span>Le formulaire propose au moins 4 requêtes dont une sur plusieurs tables</span></label></li><li><label><input type="checkbox"><span>Le tableau de résultats s'affiche dans <code>.affichageBD</code></span></label></li><li><label><input type="checkbox"><span>Les erreurs s'affichent dans <code>.affichageDesErreurs</code></span></label></li><li><label><input type="checkbox"><span>Mon nom est affiché dans la page</span></label></li><li><label><input type="checkbox"><span>La page est valide sur validator.w3.org</span></label></li><li><label><input type="checkbox"><span>Le CSS modifie taille et couleur d'au moins 2 éléments</span></label></li><li><label><input type="checkbox"><span>Mon site s'ouvre depuis une VM R192 sur mon port web</span></label></li></ul></div>
+<h2 style="text-align:center;margin-top:2.5rem">Bon courage ! 🚀</h2></section>
+</main></div>
+<footer class="site"><div class="wrap">Introduction aux Systèmes Informatiques · L1 Informatique · La Rochelle Université<br>Site réalisé par Emanuela Boros · les sujets officiels (PDF) restent la référence.</div></footer>
+</body>
+</html>
