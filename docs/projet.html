@@ -62,8 +62,8 @@
 <div class="node" data-node="db"><b> Serveur BDD</b><small>même machine</small></div>
 <div class="packet">·</div></div>
 <p class="caption">Cliquez sur un protocole pour voir le trajet.</p>
-<div class="controls"><button class="btn sm" data-seq="pc,gw,ct" data-tag="SSH" data-cap="SSH / SFTP : port 22xxx → on travaille dans le conteneur et on dépose les fichiers.">SSH / SFTP · port 22xxx</button>
-<button class="btn sm" data-seq="pc,gw,ct,gw,pc" data-tag="WEB" data-cap="HTTP : port 80xx → votre navigateur demande la page, le conteneur la renvoie.">HTTP · port 80xx</button>
+<div class="controls"><button class="btn sm" data-seq="pc,gw,ct" data-tag="SSH" data-cap="SSH / SFTP : votre port SSH → on travaille dans le conteneur et on dépose les fichiers.">SSH / SFTP · votre port SSH</button>
+<button class="btn sm" data-seq="pc,gw,ct,gw,pc" data-tag="WEB" data-cap="HTTP : votre port web → votre navigateur demande la page, le conteneur la renvoie.">HTTP · votre port web</button>
 <button class="btn sm" data-seq="ct,db,ct" data-tag="SQL" data-cap="Connexion SQL : votre PHP interroge la base de données.">Connexion SQL</button></div></div>
 <h3>D'abord : récupérer vos identifiants</h3>
 <p>Vous n'avez rien à installer ni à créer : <strong>votre serveur existe déjà</strong>. Il suffit de demander ses informations de connexion.</p>
@@ -81,8 +81,8 @@
 <tr><td><code>Votre site HTTP</code></td><td><code>http://10.192.12.11:8000/</code></td><td>l'adresse de votre site (voir ci-dessous)</td></tr></tbody></table></div>
 <div class="callout"><p><strong>Deux choses à savoir.</strong> L'adresse de votre site <strong>ne répond pas encore</strong> : elle fonctionnera seulement après l'installation d'Apache (étape 2). Et le mot de passe du mail est celui attribué par l'enseignant : si vous l'avez changé vous-même, c'est le vôtre qui compte.</p></div>
 <div class="callout info"><p><strong>Chaque étudiant reçoit des informations différentes.</strong> Les valeurs de ce tableau sont <strong>fictives</strong> (serveur n° 000) : les vôtres sont dans <strong>votre</strong> mail. Si une information manque, demandez-la à l'enseignant avant de continuer.</p></div>
-<div class="card vars"><label>Votre port SSH/SFTP (22xxx)<input data-var="ssh" placeholder="le port de votre mail"></label><label>Votre port web (80xx)<input data-var="http" placeholder="le port de votre mail"></label></div>
-<div class="callout info"><p><strong>Que veulent dire les « xx » ?</strong> Dans ce guide, <code>etu0xx</code>, <code>22xxx</code> et <code>80xx</code> désignent <em>votre</em> conteneur et <em>vos</em> ports : les chiffres à la place des « x » sont ceux <strong>de votre mail</strong>, jamais ceux d'un exemple. Exemple fictif : conteneur <code>etu000</code>, port SSH <code>22000</code>, port web <code>8000</code>.</p></div>
+<div class="card vars"><label>Votre port SSH/SFTP (ligne « Connexion SSH » de votre mail)<input data-var="ssh" placeholder="le port de votre mail"></label><label>Votre port web (ligne « Votre site HTTP » de votre mail)<input data-var="http" placeholder="le port de votre mail"></label></div>
+<div class="callout info"><p><strong>Que veulent dire les « xx » ?</strong> Là où ce guide écrit <code>etu0xx</code>, il s'agit de <em>votre</em> numéro de conteneur (ligne « Conteneur » de votre mail). Pour les ports, ce guide écrit <code>VOTRE_PORT_SSH</code> et <code>VOTRE_PORT_WEB</code> : ce sont <strong>deux numéros différents</strong>, tous deux dans votre mail. Exemple fictif : conteneur <code>etu000</code>, port SSH <code>22000</code>, port web <code>8000</code>.</p></div>
 <h3>Se connecter en <span class="gl" tabindex="0" data-def="Un moyen de se connecter à un serveur à distance et de taper des commandes dessus, de façon sécurisée.">SSH</span></h3>
 <div class="callout"><p><strong>Où taper cette commande ?</strong> Dans un <strong><span class="gl" tabindex="0" data-def="Une fenêtre où l&#x27;on tape des commandes au clavier au lieu de cliquer.">terminal</span> ouvert sur la machine virtuelle R192</strong> (pas sur votre ordinateur personnel : les serveurs ne sont accessibles que depuis le réseau <code>10.192</code>). Pour ouvrir le terminal d'Ubuntu : <span class="kbd">Ctrl</span>+<span class="kbd">Alt</span>+<span class="kbd">T</span>, ou cherchez « Terminal » dans le menu <em>Activités</em>. FileZilla se lance de la même façon, sur la VM.</p></div>
 <h3>La commande exacte</h3>
@@ -114,7 +114,10 @@
 
 <section class="step rv" id="visu"><h2>3 · Visualiser votre site</h2>
 <p class="lead">Depuis le navigateur de votre machine virtuelle Ubuntu R192 :</p>
-<div class="card"><div class="code" style="font-size:1.05rem">http://10.192.12.11:<span data-var-out="http" style="color:#ffd479"></span>/</div></div>
+<div class="card"><div class="lbl" style="margin-bottom:.5rem;color:var(--err)">Exemple fictif : ce n'est PAS votre adresse</div><div class="code" style="font-size:1.1rem">http://10.192.12.11:8000/</div>
+<p style="margin-bottom:0">Le seul morceau qui change d'un étudiant à l'autre est le <strong>numéro après les deux-points : votre port web</strong>. Vous le trouvez dans la ligne <strong>« Votre site HTTP »</strong> de votre mail : copiez cette adresse telle quelle dans le navigateur de la VM.</p></div>
+<div class="anat-wrap"><div class="anat"><span class="a1" data-l="le protocole">http://</span><span class="a2" data-l="l'adresse du serveur (la même pour tous)">10.192.12.11</span><span class="a3" data-l="votre port web (dans votre mail)">:8000</span>/</div></div>
+<p>Avec les valeurs que vous avez saisies plus haut : <code>http://10.192.12.11:<strong data-var-out="http"></strong>/</code></p>
 <p>Si l'installation s'est bien passée, vous voyez la page « <strong>Apache2 Default Page – It works!</strong> » : c'est le site par défaut d'Apache, que vous allez remplacer.</p></section>
 
 <section class="step rv" id="deposer"><h2>3b · Modifier et déposer le site</h2>

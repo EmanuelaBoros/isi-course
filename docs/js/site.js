@@ -262,11 +262,11 @@ $$(".todo-list").forEach(list => {
 });
 
 /* ---------- terminal typing with personal variables ---------- */
-const vars = { ssh: store.get("ssh") || "22xxx", http: store.get("http") || "80xx" };
+const vars = { ssh: store.get("ssh") || "VOTRE_PORT_SSH", http: store.get("http") || "VOTRE_PORT_WEB" };
 function subst(s) { return s.replace(/\{(\w+)\}/g, (_, k) => vars[k] || "{" + k + "}"); }
 $$(".vars input").forEach(inp => {
   inp.value = store.get(inp.dataset.var) || "";
-  inp.oninput = () => { vars[inp.dataset.var] = inp.value.trim() || (inp.dataset.var === "ssh" ? "22xxx" : "80xx"); store.set(inp.dataset.var, inp.value.trim()); $$(".term").forEach(t => t.render()); };
+  inp.oninput = () => { vars[inp.dataset.var] = inp.value.trim() || (inp.dataset.var === "ssh" ? "VOTRE_PORT_SSH" : "VOTRE_PORT_WEB"); store.set(inp.dataset.var, inp.value.trim()); $$(".term").forEach(t => t.render()); };
 });
 $$(".term").forEach(t => {
   const pre = $("pre", t), raw = t.dataset.lines.split("|");
