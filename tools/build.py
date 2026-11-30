@@ -492,12 +492,24 @@ pj_schema = schema([("especes",[("id","pk","clé"),("nom","",""),("type1","","")
   ("pokemons",[("id","pk","clé"),("surnom","",""),("niveau","",""),("espece_id","fk","→ especes.id"),("dresseur_id","fk","→ dresseurs.id")]),
   ("combats",[("id","pk","clé"),("vainqueur_id","fk","→ pokemons.id"),("perdant_id","fk","→ pokemons.id"),("date_combat","","")])])
 
-pj_pas = pas([("Récupérer vos identifiants", "Depuis une VM R192 (ouverte via l'ENT), demandez à la page des serveurs vos informations de connexion : vous les recevez par mail (voir « D'abord : récupérer vos identifiants » plus bas).", None),
- ("Vous connecter en SSH", "Sur la VM R192, ouvrez un [[terminal]] (<span class=\"kbd\">Ctrl</span>+<span class=\"kbd\">Alt</span>+<span class=\"kbd\">T</span>) et tapez la commande ci-dessous (celle du mail, ligne « Connexion SSH »). Exemple pour le serveur n° 000 : <code>ssh -p 22000 etudiant@10.192.12.11</code>. Chez vous, le numéro de port est celui de votre mail.", None),
- ("Installer Apache", "Deux commandes pour installer le logiciel qui sert vos pages.", None),
- ("Vérifier que le serveur répond", "Ouvrez l'adresse de votre serveur dans le navigateur : vous voyez la page « Apache2 Default Page ».", None),
- ("Créer et déposer votre site", "Écrivez votre page HTML/CSS et déposez-la dans <code>/var/www/html</code> (avec nano ou FileZilla).", None),
- ("Contrôler avant de rendre", "Parcourez la checklist de la dernière étape.", None)])
+def _step(n, title, text, seq, tag, cap, hint=None):
+    h = f'<details class="hint"><summary>Un coup de pouce</summary><div class="in">{hint}</div></details>' if hint else ""
+    return f'<li><h4>{title}</h4><p>{text}</p><button class="btn sm" data-seq="{seq}" data-tag="{tag}" data-cap="{q(cap)}">▶ Voir où ça se passe</button>{h}</li>'
+
+pj_pas = """<div class="card"><div class="stick"><div class="seqbox net">
+<div class="node" data-node="pc"><b>VM R192</b><small>votre poste de travail</small></div>
+<div class="node" data-node="gw"><b>Passerelle</b><small>10.192.12.11</small></div>
+<div class="node" data-node="ct"><b>Votre serveur etu0xx</b><small>Apache · /var/www/html</small></div>
+<div class="node" data-node="db"><b>Base de données</b><small>même machine</small></div>
+<div class="packet">·</div></div>
+<p class="caption">Cliquez sur « Voir où ça se passe » dans une étape.</p></div>
+<ol class="pas">""" + "".join([
+ _step(1, "Récupérer vos identifiants", "Depuis la VM R192 (ouverte via l'ENT), demandez vos informations de connexion sur la page des serveurs : vous les recevez par mail (voir « D'abord : récupérer vos identifiants » plus bas).", "pc,gw,pc", "8443", "La VM demande la page des serveurs (port 8443) à la passerelle ; vos identifiants vous reviennent par mail."),
+ _step(2, "Vous connecter en SSH", "Sur la VM, ouvrez un [[terminal]] et tapez la commande <code>ssh</code> de votre mail (détails plus bas).", "pc,gw,ct", "SSH", "SSH : votre terminal « entre » dans votre serveur par votre port SSH. Ce que vous tapez ensuite s'exécute là-bas."),
+ _step(3, "Installer Apache", "Deux commandes pour installer le logiciel qui sert vos pages.", "ct", "apt", "Les commandes s'exécutent dans votre serveur : Apache s'y installe."),
+ _step(4, "Vérifier que le serveur répond", "Ouvrez l'adresse de votre mail dans le navigateur de la VM : vous voyez la page « Apache2 Default Page ».", "pc,gw,ct,gw,pc", "WEB", "HTTP : le navigateur demande la page par votre port web ; Apache la renvoie."),
+ _step(5, "Créer et déposer votre site", "Écrivez votre page HTML/CSS et déposez-la dans <code>/var/www/html</code> (avec nano ou FileZilla).", "pc,gw,ct", "SFTP", "SFTP/nano : vos fichiers arrivent dans le dossier /var/www/html de votre serveur."),
+ _step(6, "Tester l'ensemble, puis contrôler", "Ouvrez votre site, validez le formulaire : la requête fait le tour (voir l'animation suivante), puis parcourez la checklist de la dernière étape.", "pc,gw,ct,db,ct,gw,pc", "TEST", "Votre page demande des données : elles viennent de la base, via votre serveur, et reviennent à votre navigateur.")]) + """</ol></div>"""
 pj_files = """<h3>Les fichiers fournis (zip Moodle)</h3>
 <div class="card"><div class="tree"><div class="f">Projet_BaseEtudiants/</div><div class="f">├── index.html <span class="todo">← à créer (votre page)</span></div><div class="f">├── css/</div><div class="f">│   └── style.css <span class="given">← fourni : feuille de style de départ (thème sombre), à adapter</span></div><div class="f">└── js/</div><div class="f">&nbsp;&nbsp;&nbsp;&nbsp;└── gestionFormulaire.js <span class="given">← fourni, à ne pas modifier</span></div></div></div>
 <h3>Ce que fait le script fourni, dans l'ordre</h3>
@@ -536,23 +548,15 @@ proj_body = f"""
 <p class="lead">Une page web est la partie émergée d'un iceberg : c'est l'<strong>UI</strong> qui permet la communication entre un internaute et un système d'information. Le <strong>[[front|front end]]</strong> réagit aux événements (clic, scroll…) en modifiant la page ou en envoyant des informations au serveur ; le <strong>[[back|back end]]</strong> (PHP ici) interroge la base de données et renvoie les résultats.</p>
 <h3>Votre parcours en 6 étapes</h3>
 {pj_pas}
-<h3>Qui fait quoi ?</h3>
+<h3>Et quand votre site fonctionne : le chemin d'une requête</h3>
+<p>Quand vous validez le formulaire de votre page, voici ce qui se passe, message par message. Les couleurs indiquent qui écrit quoi :</p>
 <div class="legend"><span style="--c:var(--orange)"><strong>Orange</strong> : à créer par vous (HTML + CSS)</span><span style="--c:var(--blue)"><strong>Bleu</strong> : fourni, <u>ne pas modifier</u> (JS)</span><span style="--c:var(--green)"><strong>Vert</strong> : fourni, <u>à modifier</u> (PHP)</span></div>
 {pj_flow}
 <div class="callout info">Sur Moodle, le zip <strong>Projet_BaseEtudiants</strong> contient le programme JavaScript <code>js/gestionFormulaire.js</code> et une feuille de style de départ <code>css/style.css</code>.</div></section>
 
 <section class="step rv" id="serveur"><h2>1 · Mettre en place votre serveur</h2>
 <p class="lead">Chaque étudiant a un <strong>serveur virtuel personnel</strong> (un [[conteneur]] <code>etuXXX</code>). Pour que votre site fonctionne : il doit être <strong>déposé sur un serveur web</strong>, se connecter à une base accessible <em>uniquement</em> depuis le réseau <code>10.192.0.0</code>, et être visualisé depuis une machine R192.</p>
-<div class="card"><div class="seqbox net">
-<div class="node" data-node="pc"><b> Votre machine</b><small>réseau 10.192.150.0/16</small></div>
-<div class="node" data-node="gw"><b> Passerelle</b><small>10.192.12.11</small></div>
-<div class="node" data-node="ct"><b> Conteneur etu0xx</b><small>Apache · /var/www/html</small></div>
-<div class="node" data-node="db"><b> Serveur BDD</b><small>même machine</small></div>
-<div class="packet">·</div></div>
-<p class="caption">Cliquez sur un protocole pour voir le trajet.</p>
-<div class="controls"><button class="btn sm" data-seq="pc,gw,ct" data-tag="SSH" data-cap="SSH / SFTP : votre port SSH → on travaille dans le conteneur et on dépose les fichiers.">SSH / SFTP · votre port SSH</button>
-<button class="btn sm" data-seq="pc,gw,ct,gw,pc" data-tag="WEB" data-cap="HTTP : votre port web → votre navigateur demande la page, le conteneur la renvoie.">HTTP · votre port web</button>
-<button class="btn sm" data-seq="ct,db,ct" data-tag="SQL" data-cap="Connexion SQL : votre PHP interroge la base de données.">Connexion SQL</button></div></div>
+
 <h3>D'abord : récupérer vos identifiants</h3>
 <p>Vous n'avez rien à installer ni à créer : <strong>votre serveur existe déjà</strong>. Il suffit de demander ses informations de connexion.</p>
 {pas([("Ouvrir une machine virtuelle R192", "Allez sur l'ENT : <a href=\"https://ent.univ-lr.fr\">ent.univ-lr.fr</a>, connectez-vous avec votre compte, ouvrez <strong>Mes études</strong>, choisissez <strong>Bureau virtuel Linux</strong>, puis la machine virtuelle <strong>« ULR – Ubuntu 22.04 – R.192 »</strong> (login <code>tpuser</code>, mot de passe <code>tpuser</code>). Seule cette machine peut accéder à l'adresse de l'étape suivante.", None),

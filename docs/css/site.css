@@ -312,3 +312,8 @@ footer.site{border-top:3px solid var(--ink);margin-top:3rem;padding:2rem 0;backg
 .msg-c{min-height:3.2rem;white-space:pre;max-height:11rem}
 .msg .note{font-size:.78rem;color:var(--muted);margin:.5rem 0 0}
 @media(max-width:800px){.scene .stage{grid-template-columns:1fr}.wire{height:60px}.wire::before{top:0;bottom:0;left:50%;right:auto;border-top:0;border-left:3px dashed var(--ink)}}
+
+.stick{position:sticky;top:52px;z-index:10;background:var(--card);border-bottom:2px dashed var(--ink);margin:-1.2rem -1.3rem 1rem;padding:.6rem 1.3rem .2rem;border-radius:6px 6px 0 0}
+.stick .net{padding:.8rem 0 .2rem}
+.stick .caption{margin:.2rem 0 .5rem}
+@media(max-width:800px){.stick{position:static}}

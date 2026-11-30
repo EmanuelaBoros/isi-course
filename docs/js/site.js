@@ -104,9 +104,9 @@ $$("[data-scene]").forEach(box => {
 
 /* ---------- generic sequences (network) ---------- */
 $$(".seqbox").forEach(box => {
-  const packet = $(".packet", box), cap = $(".caption", box.parentElement);
+  const packet = $(".packet", box), cap = $(".caption", box.closest(".card"));
   let busy = false;
-  $$("[data-seq]", box.parentElement).forEach(btn => btn.onclick = async () => {
+  $$("[data-seq]", box.closest(".card")).forEach(btn => btn.onclick = async () => {
     if (busy) return; busy = true;
     const path = btn.dataset.seq.split(",");
     cap.textContent = btn.dataset.cap;
