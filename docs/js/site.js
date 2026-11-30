@@ -44,39 +44,62 @@ async function movePacket(box, packet, name, label, back) {
   await sleep(850);
 }
 
-/* ---------- request flow (6 steps) ---------- */
-$$(".flow[data-flow]").forEach(box => {
-  const packet = $(".packet", box);
-  const items = $$(".steps li", box.parentElement);
-  const caption = $(".caption", box.parentElement);
-  let i = -1, running = false, stop = false;
-  const place = (name) => { // jump without animation
-    const p = centerOf(box, $(`[data-node="${name}"]`, box));
-    packet.style.transition = "none"; packet.style.left = p.x + "px"; packet.style.top = p.y + "px";
-    packet.offsetWidth; packet.style.transition = "";
-  };
-  async function go(k) {
-    const li = items[k]; if (!li) return;
+/* ---------- scène : le chemin d'une requête ---------- */
+$$("[data-scene]").forEach(box => {
+  const data = JSON.parse($("script[type='application/json']", box).textContent);
+  const S = data.steps, stage = $(".stage", box), pk = $(".pk", box);
+  const input = $(".s-input", box), btn = $(".s-btn", box), tbody = $(".s-result tbody", box), res = $(".s-result", box);
+  const items = $$(".steps li", box), playBtn = $(".play", box);
+  const node = n => $(`[data-node="${n}"]`, box);
+  let cur = -1, run = 0, playing = false;
+  const spot = n => { const b = stage.getBoundingClientRect(), r = node(n).getBoundingClientRect(); return { x: r.left - b.left + r.width / 2, y: r.top - b.top + 2 }; };
+  const put = (n, anim) => { const p = spot(n); if (!anim) pk.style.transition = "none"; pk.style.left = p.x + "px"; pk.style.top = p.y + "px"; if (!anim) { pk.offsetWidth; pk.style.transition = ""; } };
+  function showMsg(k) {
+    const s = S[k];
+    $(".msg-n", box).textContent = k + 1; $(".msg-title", box).textContent = s.title; $(".msg-t", box).textContent = s.text;
+    $(".msg-box", box).textContent = s.box; $(".msg-c", box).textContent = s.msg;
     items.forEach((x, j) => { x.classList.toggle("on", j === k); x.classList.toggle("done", j < k); });
-    packet.classList.add("show");
-    const back = +li.dataset.n > 3;
-    if (k === 0 || +li.dataset.n === 1) place(li.dataset.from);
-    else place(li.dataset.from);
-    await sleep(30);
-    caption.textContent = li.dataset.cap || "";
-    await movePacket(box, packet, li.dataset.to, li.dataset.n, back);
-    i = k;
+    $$("[data-node]", box).forEach(n => n.classList.toggle("lit", n.dataset.node === s.f || n.dataset.node === s.t));
+    $$(".db-rows div", box).forEach(d => d.classList.toggle("lit", k === 2 || k === 3));
+  }
+  function baseState(k) { // état « calme » avant l'étape k
+    input.textContent = k >= 1 ? data.sql : ""; input.classList.toggle("typing", false);
+    btn.classList.remove("press");
+    if (k < 5) { tbody.innerHTML = ""; res.classList.remove("on"); }
+  }
+  async function step(k, tok) {
+    cur = k; const s = S[k];
+    baseState(k); showMsg(k);
+    pk.textContent = s.tag; pk.classList.toggle("back", [3, 4, 5].includes(k));
+    put(s.f, false); pk.classList.add("show");
+    if (k === 0) { // on tape la requête puis on clique
+      input.classList.add("typing");
+      for (const ch of data.sql) { if (tok !== run) return; input.textContent += ch; await sleep(35); }
+      input.classList.remove("typing"); await sleep(250); btn.classList.add("press"); await sleep(350);
+    } else await sleep(350);
+    if (tok !== run) return;
+    put(s.t, true); await sleep(1000); if (tok !== run) return;
+    if (k === 5) { // le tableau se remplit
+      res.classList.add("on"); tbody.innerHTML = "";
+      for (const r of data.rows) { tbody.insertAdjacentHTML("beforeend", "<tr class='new'>" + r.map(v => `<td>${v}</td>`).join("") + "</tr>"); await sleep(450); if (tok !== run) return; }
+    }
+    pk.classList.remove("show");
   }
   async function play() {
-    if (running) { stop = true; return; }
-    running = true; stop = false; $(".play", box.parentElement).textContent = "⏸ Pause";
-    for (let k = i >= items.length - 1 ? 0 : i + 1; k < items.length && !stop; k++) { await go(k); await sleep(350); }
-    running = false; $(".play", box.parentElement).textContent = i >= items.length - 1 ? "↻ Rejouer" : "▶ Continuer";
+    if (playing) { run++; playing = false; playBtn.textContent = "▶ Continuer"; return; }
+    playing = true; const tok = ++run; playBtn.textContent = "⏸ Pause";
+    for (let k = cur >= S.length - 1 ? 0 : Math.max(cur, 0) + (cur < 0 ? 0 : 1); k < S.length; k++) {
+      await step(k, tok); if (tok !== run) return; await sleep(500);
+    }
+    playing = false; playBtn.textContent = "↻ Rejouer";
   }
-  $(".play", box.parentElement).onclick = play;
-  $(".next", box.parentElement).onclick = () => { if (!running) go((i + 1) % items.length); };
-  items.forEach((li, k) => li.onclick = () => { if (!running) go(k); });
-  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); setTimeout(play, 600); } }, { threshold: .6 }).observe(box);
+  async function jump(k) { run++; playing = false; playBtn.textContent = "▶ Continuer"; const tok = run; await step(k, tok); }
+  playBtn.onclick = play;
+  $(".next", box).onclick = () => jump(Math.min(cur + 1, S.length - 1));
+  $(".prev", box).onclick = () => jump(Math.max(cur - 1, 0));
+  items.forEach((li, k) => li.onclick = () => jump(k));
+  showMsg(0); items.forEach(x => x.classList.remove("on"));
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); setTimeout(play, 500); } }, { threshold: .5 }).observe(stage);
 });
 
 /* ---------- generic sequences (network) ---------- */
@@ -145,7 +168,7 @@ $$(".builder").forEach(box => {
     const missing = boxes.filter(b => !b.checked);
     missing.forEach(b => out.insertAdjacentHTML("beforeend", `<span class="e">✖ [${prefix}] ${b.dataset.msg}</span>`));
     if (!missing.length) out.insertAdjacentHTML("beforeend", `<span class="g">✔ [${prefix}] Page conforme : le programme démarre.</span>`);
-    else out.insertAdjacentHTML("beforeend", `<span class="w">⚠ [${prefix}] ${missing.length} élément(s) manquant(s) — le programme refuse de démarrer.</span>`);
+    else out.insertAdjacentHTML("beforeend", `<span class="w">⚠ [${prefix}] ${missing.length} élément(s) manquant(s) — ${box.dataset.warn || "le programme refuse de démarrer"}.</span>`);
     boxes.forEach(b => store.set(location.pathname + b.dataset.req, b.checked ? "1" : "0"));
   }
   boxes.forEach(b => { b.checked = store.get(location.pathname + b.dataset.req) === "1"; b.onchange = () => render(true); });
@@ -172,8 +195,13 @@ $$(".deferdemo").forEach(box => {
     if (!defer) {
       cap.textContent = "Il rencontre le <script> : il l'exécute IMMÉDIATEMENT, avant d'avoir lu le <body>…";
       seg("script", 22, 18, "script.js"); await sleep(900); if (!alive()) return;
-      seg("err", 22, 18, "✖ introuvable"); console_.insertAdjacentHTML("beforeend", `<span class="e">✖ Uncaught TypeError: document.querySelector(…) is null</span>`);
-      cap.textContent = "Le script cherche vos balises… qui n'existent pas encore. Erreur !"; await sleep(900); if (!alive()) return;
+      if (box.dataset.mode === "silent") {
+        seg("err", 22, 18, "0 formulaire"); console_.insertAdjacentHTML("beforeend", `<span class="g">Exécution du programme javascript</span><span class="w">⚠ document.querySelectorAll('form') → 0 formulaire : aucun écouteur n'est posé. (Aucune erreur affichée !)</span>`);
+        cap.textContent = "Le script cherche les formulaires… qui n'existent pas encore. Il n'en trouve aucun, ne dit rien, et ne surveille rien."; await sleep(900); if (!alive()) return;
+      } else {
+        seg("err", 22, 18, "✖ introuvable"); console_.insertAdjacentHTML("beforeend", `<span class="e">✖ Uncaught TypeError: document.querySelector(…) is null</span>`);
+        cap.textContent = "Le script cherche vos balises… qui n'existent pas encore. Erreur !"; await sleep(900); if (!alive()) return;
+      }
       cur.style.left = "41%"; seg("body", 42, 45, "<body> (lu trop tard)"); await sleep(1000);
     } else {
       cap.textContent = "Avec defer : le navigateur télécharge le script mais NE L'EXÉCUTE PAS encore.";
