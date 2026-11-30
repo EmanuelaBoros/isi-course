@@ -524,6 +524,13 @@ proj_body = f"""
 <aside class="side"><b>Sommaire</b><a href="#archi">0 · Vue d'ensemble</a><a href="#serveur">1 · Votre serveur</a><a href="#apache">2 · Installer Apache</a><a href="#visu">3 · Visualiser</a><a href="#deposer">3b · Déposer vos fichiers</a><a href="#site">4 · Créer le site</a><a href="#bdd">5 · La base PROF</a><a href="#css">6 · Style</a><a href="#rendu">7 · Mise en ligne</a><a href="#lexique">Lexique</a></aside>
 <main>
 <section class="step rv" id="archi"><h2>Vue d'ensemble</h2>
+<div class="callout ok"><p><strong>Tout premier pas : récupérer votre serveur personnel (<code>etuXXX</code>).</strong></p><ol>
+<li>Démarrez une machine virtuelle <strong>R192</strong> (login <code>tpuser</code>, mot de passe <code>tpuser</code>).</li>
+<li>Dans son navigateur, ouvrez <a href="http://10.192.12.11:8443/">http://10.192.12.11:8443/</a>.</li>
+<li>Saisissez votre <strong>adresse mail étudiante</strong>.</li>
+<li><strong>Notez ce que vous recevez par mail</strong> : votre numéro de serveur, votre mot de passe, votre port SSH et votre port web.</li></ol>
+<p>Détails et tableau d'exemple : <a href="#serveur">section 1 · Votre serveur</a>.</p></div>
+
 <div class="callout err"><strong>Machines virtuelles :</strong> utilisez « <strong>ULR – Ubuntu 22.04 – R.192</strong> » (login <code>tpuser</code>, mot de passe <code>tpuser</code>). <strong>Seuls vos serveurs sont pérennes : les VM R192 sont réinitialisées à chaque déconnexion !</strong> Ne gardez rien d'important dessus.</div>
 <p class="lead">Une page web est la partie émergée d'un iceberg : c'est l'<strong>UI</strong> qui permet la communication entre un internaute et un système d'information. Le <strong>[[front|front end]]</strong> réagit aux événements (clic, scroll…) en modifiant la page ou en envoyant des informations au serveur ; le <strong>[[back|back end]]</strong> (PHP ici) interroge la base de données et renvoie les résultats.</p>
 <h3>Votre parcours en 6 étapes</h3>
