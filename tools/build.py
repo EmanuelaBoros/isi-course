@@ -492,7 +492,7 @@ pj_schema = schema([("especes",[("id","pk","clé"),("nom","",""),("type1","","")
   ("pokemons",[("id","pk","clé"),("surnom","",""),("niveau","",""),("espece_id","fk","→ especes.id"),("dresseur_id","fk","→ dresseurs.id")]),
   ("combats",[("id","pk","clé"),("vainqueur_id","fk","→ pokemons.id"),("perdant_id","fk","→ pokemons.id"),("date_combat","","")])])
 
-pj_pas = pas([("Récupérer vos identifiants", "Sur une VM R192, demandez à la page des serveurs vos informations de connexion : vous les recevez par mail (voir « D'abord : récupérer vos identifiants » plus bas).", None),
+pj_pas = pas([("Récupérer vos identifiants", "Depuis une VM R192 (ouverte via l'ENT), demandez à la page des serveurs vos informations de connexion : vous les recevez par mail (voir « D'abord : récupérer vos identifiants » plus bas).", None),
  ("Vous connecter en SSH", "Sur la VM R192, ouvrez un [[terminal]] (<span class=\"kbd\">Ctrl</span>+<span class=\"kbd\">Alt</span>+<span class=\"kbd\">T</span>) et tapez la commande <code>ssh</code> avec votre port.", None),
  ("Installer Apache", "Deux commandes pour installer le logiciel qui sert vos pages.", None),
  ("Vérifier que le serveur répond", "Ouvrez l'adresse de votre serveur dans le navigateur : vous voyez la page « Apache2 Default Page ».", None),
@@ -526,7 +526,7 @@ proj_body = f"""
 <main>
 <section class="step rv" id="archi"><h2>Vue d'ensemble</h2>
 <div class="callout ok"><p><strong>Tout premier pas : récupérer votre serveur personnel (<code>etuXXX</code>).</strong></p><ol>
-<li>Démarrez une machine virtuelle <strong>R192</strong> (login <code>tpuser</code>, mot de passe <code>tpuser</code>).</li>
+<li>Connectez-vous à l'ENT (<a href="https://ent.univ-lr.fr">ent.univ-lr.fr</a>) avec votre compte, puis : <strong>Mes études → Bureau virtuel Linux</strong> → choisissez la machine virtuelle <strong>« ULR – Ubuntu 22.04 – R.192 »</strong> (login <code>tpuser</code>, mot de passe <code>tpuser</code>).</li>
 <li>Dans son navigateur, ouvrez <a href="http://10.192.12.11:8443/">http://10.192.12.11:8443/</a>.</li>
 <li>Saisissez votre <strong>adresse mail étudiante</strong>.</li>
 <li><strong>Gardez le mail ouvert</strong> : il contient votre conteneur (<code>etu0xx</code>), votre mot de passe, la commande <code>ssh</code> toute prête et l'adresse de votre site.</li></ol>
@@ -555,7 +555,7 @@ proj_body = f"""
 <button class="btn sm" data-seq="ct,db,ct" data-tag="SQL" data-cap="Connexion SQL : votre PHP interroge la base de données.">Connexion SQL</button></div></div>
 <h3>D'abord : récupérer vos identifiants</h3>
 <p>Vous n'avez rien à installer ni à créer : <strong>votre serveur existe déjà</strong>. Il suffit de demander ses informations de connexion.</p>
-{pas([("Allumer une machine virtuelle R192", "Démarrez une machine « <strong>ULR – Ubuntu 22.04 – R.192</strong> » (login <code>tpuser</code>, mot de passe <code>tpuser</code>). Seule cette machine peut accéder à l'adresse suivante.", None),
+{pas([("Ouvrir une machine virtuelle R192", "Allez sur l'ENT : <a href=\"https://ent.univ-lr.fr\">ent.univ-lr.fr</a>, connectez-vous avec votre compte, ouvrez <strong>Mes études</strong>, choisissez <strong>Bureau virtuel Linux</strong>, puis la machine virtuelle <strong>« ULR – Ubuntu 22.04 – R.192 »</strong> (login <code>tpuser</code>, mot de passe <code>tpuser</code>). Seule cette machine peut accéder à l'adresse de l'étape suivante.", None),
       ("Ouvrir la page des serveurs", "Dans le navigateur de la VM, ouvrez <a href=\"http://10.192.12.11:8443/\">http://10.192.12.11:8443/</a>.", None),
       ("Donner votre adresse mail étudiante", "Saisissez votre adresse mail étudiante : vous recevez <strong>par mail</strong> vos informations de connexion.", "Pas de mail au bout de quelques minutes ? Vérifiez vos courriers indésirables, puis demandez à l'enseignant."),
       ("Garder le mail ouvert", "Il contient tout ce qu'il faut : conteneur, mot de passe, commande <code>ssh</code> à copier, port FileZilla, adresse du site. Gardez-le <strong>privé</strong>. Vous pouvez aussi recopier vos ports dans les cases ci-dessous pour personnaliser les commandes de cette page (elles ne quittent pas votre navigateur).", None)])}
