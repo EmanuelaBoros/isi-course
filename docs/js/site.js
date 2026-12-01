@@ -291,3 +291,20 @@ $$("button.copy").forEach(b => b.onclick = async () => {
   try { await navigator.clipboard.writeText(src.textContent); b.textContent = "Copié !"; } catch { b.textContent = "Ctrl+C à la main"; }
   setTimeout(() => b.textContent = "Copier", 1500);
 });
+
+/* ---------- subject switch (TP) ---------- */
+(function () {
+  const bar = $(".subjbar"); if (!bar) return;
+  const panes = $$(".subject"), btns = $$("[data-pick]", bar);
+  const pick = k => {
+    if (!panes.some(p => p.dataset.subject === k)) k = "pokemons";
+    panes.forEach(p => p.hidden = p.dataset.subject !== k);
+    btns.forEach(b => b.classList.toggle("on", b.dataset.pick === k));
+    try { localStorage.setItem("isi:subject", k); } catch (e) {}
+    return k;
+  };
+  const h = location.hash.slice(1);
+  const k0 = pick(h.split("-")[0] || (localStorage.getItem("isi:subject") || ""));
+  btns.forEach(b => b.addEventListener("click", () => { pick(b.dataset.pick); history.replaceState(null, "", "#" + b.dataset.pick); scrollTo(0, 0); }));
+  if (h.includes("-")) { const el = document.getElementById(h); if (el) el.scrollIntoView(); }
+})();

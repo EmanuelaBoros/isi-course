@@ -317,3 +317,11 @@ footer.site{border-top:3px solid var(--ink);margin-top:3rem;padding:2rem 0;backg
 .stick .net{padding:.8rem 0 .2rem}
 .stick .caption{margin:.2rem 0 .5rem}
 @media(max-width:800px){.stick{position:static}}
+
+.subjbar{position:sticky;top:50px;z-index:40;background:var(--hl);border-bottom:3px solid var(--ink)}
+.subjbar .in{max-width:1120px;margin:auto;padding:.5rem 1.2rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.subjbar .lbl{font:700 .9rem var(--mono)}
+.subjbar button{font:700 .9rem var(--mono);padding:.35rem .9rem;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;border-radius:4px}
+.subjbar button.on{background:var(--ink);color:#fff}
+.subjbar .hint{font-size:.85rem;opacity:.8}
+.subject[hidden]{display:none}

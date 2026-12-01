@@ -37,6 +37,7 @@ GL = {
  "IP": "Adresse d'une machine sur un réseau, par exemple 10.192.12.11.",
  "conteneur": "Un mini-ordinateur virtuel isolé sur le serveur. Chaque étudiant a le sien.",
  "empreinte": "Une suite de caractères (SHA256:…) qui identifie un serveur, comme sa signature. Elle permet de vérifier que vous vous connectez bien au bon serveur.",
+ "machine virtuelle": "Un ordinateur simulé par un logiciel : il tourne dans une fenêtre de votre navigateur, avec son propre système (ici Linux), sans toucher à votre vrai ordinateur.",
  "terminal": "Une fenêtre où l'on tape des commandes au clavier au lieu de cliquer.",
  "Live Server": "Une extension de VS Code qui ouvre votre page dans le navigateur et la recharge à chaque enregistrement.",
 }
@@ -73,7 +74,7 @@ def css_anat():
     return '<div class="anat-wrap"><div class="anat"><span class="a1" data-l="sélecteur : QUI ?">header</span> {<span class="a2" data-l="propriété : QUOI changer ?"> background</span>: <span class="a3" data-l="valeur : COMMENT ?">tomato</span>; }</div></div>'
 
 def page(title, body, active, side=""):
-    nav = [("index.html", "Accueil"), ("tp-pokemons.html", "TP Pokémons"), ("tp-autoecole.html", "TP Auto-école"), ("projet.html", "Projet")]
+    nav = [("index.html", "Accueil"), ("bases.html", "Bases"), ("tp.html", "TP"), ("projet.html", "Projet")]
     links = "".join(f'<a href="{h}"{" class=on" if h == active else ""}>{t}</a>' for h, t in nav)
     return f"""<!DOCTYPE html>
 <html lang="fr">
@@ -457,10 +458,21 @@ SELECT ... FROM TABLE1 JOIN TABLE2 ON TABLE2.id = TABLE1.colonne_lien</pre></div
 </section>
 {lexique(LEX_TP)}
 </main></div>"""
-    return page(f"TP {t['name']}", body, t["file"])
+    return body
 
-for k, t in TPS.items():
-    (OUT / t["file"]).write_text(tp_page(k, t))
+def scoped(key, body):
+    ids = set(re.findall(r' id="([^"]+)"', body)) - {"progress"}
+    for i in ids:
+        body = body.replace(f' id="{i}"', f' id="{key}-{i}"').replace(f'href="#{i}"', f'href="#{key}-{i}"')
+    return body
+
+panes = "".join(f'<div class="subject" data-subject="{k}" hidden>{scoped(k, tp_page(k, t))}</div>' for k, t in TPS.items())
+switch = """<div class="subjbar"><div class="in"><span class="lbl">Sujet du TP :</span>
+<button type="button" data-pick="pokemons">Ligue Pokémon</button><button type="button" data-pick="autoecole">Auto-école</button>
+<span class="hint">La démarche est la même : seuls la base de données et ses tables changent.</span></div></div>"""
+(OUT / "tp.html").write_text(page("TP", switch + panes, "tp.html"))
+for old, new in (("tp-pokemons.html", "pokemons"), ("tp-autoecole.html", "autoecole")):
+    (OUT / old).write_text(f'<!DOCTYPE html><meta charset="utf-8"><title>Redirection</title><meta http-equiv="refresh" content="0;url=tp.html#{new}"><script>location.replace("tp.html#{new}")</script>')
 
 # ------------------------------------------------------------------ Projet
 def term(lines, label="▶ Voir la commande"):
@@ -659,6 +671,82 @@ proj_body = f"""
 </main></div>"""
 (OUT / "projet.html").write_text(page("Projet", proj_body, "projet.html"))
 
+# ------------------------------------------------------------------ Bases
+bases = f"""
+{hero("Avant de commencer", "Les bases : ENT, machine virtuelle, terminal, navigateur",
+ "Si vous ne savez pas encore ce qu'est une machine virtuelle ou un terminal, c'est normal : cette page explique tout ce qu'il faut connaître avant les TP, avec des mots simples.",
+ ["≈ 15 minutes", "Aucun prérequis"])}
+<div class="wrap layout">
+<aside class="side"><b>Sommaire</b><a href="#ent">1 · Se connecter à l'ENT</a><a href="#vm">2 · La machine virtuelle</a><a href="#bureau">3 · Le bureau Linux</a><a href="#terminal">4 · Le terminal</a><a href="#nav">5 · Le navigateur</a><a href="#fichiers">6 · Fichiers et dossiers</a><a href="#editeur">7 · Éditeur de code</a><a href="#notions">8 · Serveur, IP, port</a><a href="#lexique">Lexique</a></aside>
+<main>
+<section class="step rv" id="ent"><span class="stepno">Étape 1</span><h2>Se connecter à l'ENT</h2>
+<p class="lead">L'<strong>ENT</strong> (Espace Numérique de Travail) est le site de l'université où se trouvent vos outils : mail, cours, et les machines virtuelles de TP.</p>
+{pas([("Ouvrir le site", "Dans un navigateur, allez sur <a href=\"https://ent.univ-lr.fr\">ent.univ-lr.fr</a>.", None),
+      ("Vous identifier", "Entrez <strong>votre identifiant et votre mot de passe d'étudiant</strong> de La Rochelle Université (ceux de votre compte universitaire).", "Mot de passe oublié ou compte qui ne marche pas ? Demandez de l'aide au service informatique de l'université ou à votre enseignant avant de continuer."),
+      ("Ouvrir « Mes études »", "Une fois connecté, cherchez le menu ou la tuile <strong>Mes études</strong>.", None),
+      ("Choisir « Bureau virtuel Linux »", "Dans Mes études, cliquez sur <strong>Bureau virtuel Linux</strong>.", None)])}
+</section>
+<section class="step rv" id="vm"><span class="stepno">Étape 2</span><h2>Choisir et ouvrir la machine virtuelle</h2>
+<p class="lead">Une [[machine virtuelle|machine virtuelle (VM)]] est <strong>un ordinateur simulé</strong> qui tourne dans une fenêtre de votre navigateur.</p>
+{box("info", "<strong>Image à retenir :</strong> votre ordinateur est un immeuble ; une VM est un appartement meublé à l'intérieur. Vous y faites ce que vous voulez, et si vous cassez quelque chose, l'immeuble n'est pas touché.")}
+{pas([("Choisir la machine", "Dans le Bureau virtuel Linux, choisissez la machine <strong>« ULR – Ubuntu 22.04 – R.192 »</strong> (la « VM R192 »).", "Le nom exact peut légèrement varier : prenez celle qui contient <strong>R.192</strong>."),
+      ("Se connecter à la VM", "Si on vous demande un login : <code>tpuser</code>, mot de passe : <code>tpuser</code>. Ce n'est <em>pas</em> votre compte personnel : c'est le compte commun de la VM.", None),
+      ("Attendre le bureau", "Après quelques secondes, un bureau Linux apparaît dans l'onglet : vous êtes dans la VM.", None)])}
+{box("pit", "<ul><li>Ce que vous faites <em>dans</em> la VM reste dans la VM : ne comptez pas dessus pour garder vos fichiers. Gardez une copie de votre travail ailleurs.</li><li>Une VM qui tourne dans un onglet : fermer l'onglet par erreur ferme votre session.</li></ul>")}
+</section>
+<section class="step rv" id="bureau"><span class="stepno">Étape 3</span><h2>Le bureau Linux</h2>
+<p class="lead">Linux est un système d'exploitation, comme Windows ou macOS. Il ressemble à ce que vous connaissez : fenêtres, icônes, menus.</p>
+<div class="grid2"><div class="card"><h3>La souris</h3><p>Clic gauche pour ouvrir ; clic droit pour afficher un menu d'actions.</p></div>
+<div class="card"><h3>Le clavier</h3><p>Le clavier est configuré en français. <span class="kbd">Ctrl</span>+<span class="kbd">C</span> copie, <span class="kbd">Ctrl</span>+<span class="kbd">V</span> colle (sauf dans le terminal, voir plus bas).</p></div>
+<div class="card"><h3>Les applications</h3><p>Dans le menu des applications, vous trouverez le navigateur, un éditeur de texte et le terminal.</p></div>
+<div class="card"><h3>Le copier-coller entre vous et la VM</h3><p>Il peut ne pas marcher directement entre votre ordinateur et la VM. Si c'est le cas, retapez le texte, ou utilisez le presse-papiers du Bureau virtuel s'il en propose un.</p></div></div>
+</section>
+<section class="step rv" id="terminal"><span class="stepno">Étape 4</span><h2>Le terminal</h2>
+<p class="lead">Un [[terminal]] est une fenêtre où l'on <strong>donne des ordres à l'ordinateur en les écrivant</strong>, au lieu de cliquer.</p>
+{box("info", "<strong>Pourquoi ?</strong> Pour travailler sur un serveur (un ordinateur sans écran), on n'a que du texte. Le terminal est aussi plus rapide et plus précis dès que l'on sait s'en servir.")}
+<h3>L'ouvrir</h3><p>Sur la VM : <span class="kbd">Ctrl</span>+<span class="kbd">Alt</span>+<span class="kbd">T</span>. Une fenêtre noire (ou sombre) s'ouvre.</p>
+<h3>Comment lire ce que vous voyez</h3>
+<div class="card"><pre>tpuser@vm:~$ <b>ls</b></pre><p>Le texte avant <code>$</code> s'appelle l'<em>invite</em> : il dit qui vous êtes (<code>tpuser</code>), sur quelle machine, et dans quel dossier (<code>~</code> = votre dossier personnel). Vous tapez votre commande <strong>après le <code>$</code></strong>, puis <span class="kbd">Entrée</span>.</p></div>
+<h3>Cinq commandes à connaître</h3>
+<table><thead><tr><th>Commande</th><th>Ce qu'elle fait</th></tr></thead><tbody>
+<tr><td><code>pwd</code></td><td>Dit dans quel dossier vous êtes.</td></tr>
+<tr><td><code>ls</code></td><td>Liste les fichiers du dossier.</td></tr>
+<tr><td><code>cd dossier</code></td><td>Entre dans un dossier (<code>cd ..</code> pour remonter).</td></tr>
+<tr><td><code>mkdir nom</code></td><td>Crée un dossier.</td></tr>
+<tr><td><code>clear</code></td><td>Efface l'écran.</td></tr></tbody></table>
+{box("tip", "<ul><li>Touche <span class=\"kbd\">↑</span> : rappelle la commande précédente.</li><li>Touche <span class=\"kbd\">Tab</span> : complète le nom d'un fichier que vous avez commencé à écrire.</li><li>Dans le terminal, coller se fait avec <span class=\"kbd\">Ctrl</span>+<span class=\"kbd\">Maj</span>+<span class=\"kbd\">V</span> (et non Ctrl+V).</li><li>Quand vous tapez un mot de passe, <strong>rien ne s'affiche</strong> : c'est normal, tapez-le puis Entrée.</li></ul>")}
+{box("pit", "<ul><li>Les majuscules comptent : <code>Documents</code> et <code>documents</code> sont deux noms différents.</li><li>Une commande ne s'exécute qu'après <span class=\"kbd\">Entrée</span>.</li><li>Si le terminal « semble bloqué », attendez : certaines commandes sont longues.</li></ul>")}
+</section>
+<section class="step rv" id="nav"><span class="stepno">Étape 5</span><h2>Le navigateur</h2>
+<p class="lead">Le navigateur (Firefox, Chrome…) est le programme qui <strong>demande des pages à des serveurs et les affiche</strong>.</p>
+<div class="card"><p>Une adresse comme <code>http://10.192.12.11:8443/</code> se lit : « protocole <code>http</code> » + « machine <code>10.192.12.11</code> » + « porte <code>8443</code> ». Voir étape 8.</p></div>
+<h3>Les outils dont vous aurez besoin</h3>
+<ul><li><span class="kbd">F5</span> : recharger la page (après chaque modification de votre fichier).</li><li><span class="kbd">F12</span> : ouvre la <strong>[[console]]</strong>, où le navigateur affiche ses erreurs en rouge. <em>C'est votre meilleur outil pour trouver un problème.</em></li></ul>
+</section>
+<section class="step rv" id="fichiers"><span class="stepno">Étape 6</span><h2>Fichiers et dossiers</h2>
+<p class="lead">Un site web est un <strong>dossier de fichiers</strong>. Chaque fichier a un nom et une extension (la fin du nom, après le point).</p>
+<table><thead><tr><th>Extension</th><th>Type</th><th>Rôle</th></tr></thead><tbody>
+<tr><td><code>.html</code></td><td>Page</td><td>Le contenu et la structure.</td></tr>
+<tr><td><code>.css</code></td><td>Style</td><td>L'apparence (couleurs, tailles).</td></tr>
+<tr><td><code>.js</code></td><td>Programme</td><td>Le comportement (JavaScript).</td></tr>
+<tr><td><code>.php</code></td><td>Programme serveur</td><td>Du code qui s'exécute sur le serveur.</td></tr></tbody></table>
+{box("pit", "<ul><li>Le <strong>chemin</strong> compte : <code>js/script.js</code> signifie « le fichier <code>script.js</code> dans le dossier <code>js</code> ».</li><li>Évitez les espaces et les accents dans les noms de fichiers.</li></ul>")}
+</section>
+<section class="step rv" id="editeur"><span class="stepno">Étape 7</span><h2>Un éditeur de code</h2>
+<p class="lead">Pour écrire du HTML, du CSS ou du JavaScript, on utilise un <strong>éditeur de texte pour le code</strong> (comme VS Code), pas un traitement de texte comme Word.</p>
+<ul><li>Il colore le code pour le lire plus facilement.</li><li>Il enregistre du texte brut : <span class="kbd">Ctrl</span>+<span class="kbd">S</span> pour enregistrer, puis <span class="kbd">F5</span> dans le navigateur.</li></ul>
+</section>
+<section class="step rv" id="notions"><span class="stepno">Étape 8</span><h2>Serveur, adresse IP, port</h2>
+<div class="grid2"><div class="card"><h3>[[serveur|Serveur]]</h3><p>Un ordinateur toujours allumé qui répond aux demandes des autres.</p></div>
+<div class="card"><h3>[[IP|Adresse IP]]</h3><p>L'adresse d'une machine sur le réseau, comme <code>10.192.12.11</code> : un numéro de rue.</p></div>
+<div class="card"><h3>[[port|Port]]</h3><p>Une « porte » précise de la machine, comme <code>8443</code> : un numéro d'appartement. Un même serveur écoute sur plusieurs portes (une pour le site, une pour SSH…).</p></div>
+<div class="card"><h3>[[HTTP]]</h3><p>La langue que parlent navigateur et serveur pour s'échanger des pages.</p></div></div>
+<p style="margin-top:1.2rem"><a class="btn" href="tp.html">Passer au TP</a> <a class="btn ghost" href="projet.html">Voir le projet</a></p>
+</section>
+{lexique(["serveur","IP","port","HTTP","terminal","console","machine virtuelle"])}
+</main></div>"""
+(OUT / "bases.html").write_text(page("Les bases", bases, "bases.html"))
+
 # ------------------------------------------------------------------ Index
 idx = f"""
 {hero("Introduction aux Systèmes Informatiques · L1 Informatique", "Comprendre ce qu'il faut faire, <em>en le voyant bouger</em> ",
@@ -666,8 +754,9 @@ idx = f"""
  ["La Rochelle Université","HTML · CSS · JS · SQL","Linux · Apache · SSH"])}
 <div class="wrap">
 <section class="rv" style="padding:1rem 0 2rem"><div class="cards">
-<a class="tile" href="tp-pokemons.html"><div class="em">TP 1</div><h3>TP · Ligue Pokémon</h3><p>Créer la page web d'une ligue : requête SQL → tableau de résultats. ≈ 90 min.</p></a>
-<a class="tile" href="tp-autoecole.html"><div class="em">TP 2</div><h3>TP · Auto-école</h3><p>Même démarche, autre base : élèves, moniteurs et cours de conduite. ≈ 90 min.</p></a>
+<a class="tile" href="bases.html"><div class="em">AVANT</div><h3>Les bases</h3><p>ENT, machine virtuelle, terminal, navigateur : tout ce qu'il faut savoir avant de commencer.</p></a>
+<a class="tile" href="tp.html#pokemons"><div class="em">TP 1</div><h3>TP · Ligue Pokémon</h3><p>Créer la page web d'une ligue : requête SQL → tableau de résultats. ≈ 90 min.</p></a>
+<a class="tile" href="tp.html#autoecole"><div class="em">TP 2</div><h3>TP · Auto-école</h3><p>Même démarche, autre base : élèves, moniteurs et cours de conduite. ≈ 90 min.</p></a>
 <a class="tile" href="projet.html"><div class="em">PROJET</div><h3>Projet final &amp; TE</h3><p>Serveur Apache, SSH/SFTP, site complet connecté à une base de données.</p></a></div></section>
 <section class="step rv"><h2>L'idée à retenir : le chemin d'une requête</h2>
 <p class="lead">Dans tous les TP, c'est la même mécanique. Vous écrivez <strong>la page</strong> ; le reste est fourni. Regardez le trajet d'une requête SQL, de votre page à la base de données, et retour.</p>
