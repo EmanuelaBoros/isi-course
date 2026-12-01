@@ -692,7 +692,7 @@ bases = f"""
 {pas([("Choisir la machine", "Dans le Bureau virtuel Linux, choisissez la machine <strong>« ULR – Ubuntu 22.04 – R.192 »</strong> (la « VM R192 »).", "Le nom exact peut légèrement varier : prenez celle qui contient <strong>R.192</strong>."),
       ("Se connecter à la VM", "Si on vous demande un login : <code>tpuser</code>, mot de passe : <code>tpuser</code>. Ce n'est <em>pas</em> votre compte personnel : c'est le compte commun de la VM.", None),
       ("Attendre le bureau", "Après quelques secondes, un bureau Linux apparaît dans l'onglet : vous êtes dans la VM.", None)])}
-{box("pit", "<ul><li>Ce que vous faites <em>dans</em> la VM reste dans la VM : ne comptez pas dessus pour garder vos fichiers. Gardez une copie de votre travail ailleurs.</li><li>Une VM qui tourne dans un onglet : fermer l'onglet par erreur ferme votre session.</li></ul>")}
+{box("pit", "<ul><li>Avant de fermer la VM, <strong>demandez à votre enseignant si vos fichiers y sont conservés</strong> d'une séance à l'autre. Pour le projet, la version finale de votre site vit sur <em>votre serveur</em> (envoyée par SFTP), donc elle est en sécurité.</li><li>Une VM qui tourne dans un onglet : fermer l'onglet par erreur ferme votre session.</li></ul>")}
 </section>
 <section class="step rv" id="bureau"><span class="stepno">Étape 3</span><h2>Le bureau Linux</h2>
 <p class="lead">Linux est un système d'exploitation, comme Windows ou macOS. Il ressemble à ce que vous connaissez : fenêtres, icônes, menus.</p>
