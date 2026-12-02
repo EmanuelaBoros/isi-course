@@ -38,6 +38,11 @@ GL = {
  "conteneur": "Un mini-ordinateur virtuel isolé sur le serveur. Chaque étudiant a le sien.",
  "empreinte": "Une suite de caractères (SHA256:…) qui identifie un serveur, comme sa signature. Elle permet de vérifier que vous vous connectez bien au bon serveur.",
  "machine virtuelle": "Un ordinateur simulé par un logiciel : il tourne dans une fenêtre de votre navigateur, avec son propre système (ici Linux), sans toucher à votre vrai ordinateur.",
+ "adresse MAC": "Le numéro d'identité unique d'une carte réseau (exemple : 02:1A:2B:3C:4D:5E). Il sert à se parler sur le même réseau local.",
+ "shell": "Le programme qui lit les commandes que vous tapez dans le terminal et les exécute. Le plus courant sous Linux s'appelle bash.",
+ "DOM": "Document Object Model : l'arbre des balises d'une page, construit par le navigateur. JavaScript peut le modifier pendant que la page est affichée.",
+ "SGBD": "Système de Gestion de Base de Données : le logiciel qui stocke les tables et répond aux requêtes SQL (MySQL, PostgreSQL, Oracle…).",
+ "sudo": "Devant une commande, exécute celle-ci avec les droits de l'administrateur. À utiliser seulement quand c'est nécessaire.",
  "terminal": "Une fenêtre où l'on tape des commandes au clavier au lieu de cliquer.",
  "Live Server": "Une extension de VS Code qui ouvre votre page dans le navigateur et la recharge à chaque enregistrement.",
 }
@@ -673,32 +678,85 @@ proj_body = f"""
 
 # ------------------------------------------------------------------ Bases
 bases = f"""
-{hero("Avant de commencer", "Les bases", "Quatre choses à comprendre avant les TP : la machine virtuelle, le terminal, le navigateur, et ce qu'est un serveur.", ["≈ 10 minutes", "Aucun prérequis"])}
+{hero("Avant de commencer", "Les bases", "Ce qu'il faut connaître avant les TP et le projet : la machine virtuelle, Linux et le terminal, le réseau, le navigateur, une page web, une base de données.", ["≈ 20 minutes", "Aucun prérequis"])}
 <div class="wrap layout">
-<aside class="side"><b>Sommaire</b><a href="#vm">1 · La machine virtuelle</a><a href="#terminal">2 · Le terminal</a><a href="#nav">3 · Le navigateur</a><a href="#serveur">4 · Serveur, IP, port</a></aside>
+<aside class="side"><b>Sommaire</b><a href="#vm">1 · La machine virtuelle</a><a href="#linux">2 · Les dossiers de Linux</a><a href="#terminal">3 · Le terminal</a><a href="#reseau">4 · Le réseau</a><a href="#nav">5 · Le navigateur</a><a href="#web">6 · Une page web</a><a href="#bdd">7 · Une base de données</a></aside>
 <main>
 <section class="step rv" id="vm"><span class="stepno">1</span><h2>La machine virtuelle</h2>
 <p class="lead">Une [[machine virtuelle|machine virtuelle (VM)]] est <strong>un ordinateur simulé</strong>, qui s'ouvre dans une fenêtre de votre navigateur. Vous y travaillez sans toucher à votre vrai ordinateur.</p>
 {pas([("Allez sur l'ENT", "<a href=\"https://ent.univ-lr.fr\">ent.univ-lr.fr</a> : connectez-vous avec votre compte d'étudiant.", None),
-      ("Ouvrez la VM", "<strong>Mes études → Bureau virtuel Linux</strong>, puis la machine <strong>« ULR – Ubuntu 22.04 – R.192 »</strong>.", None),
+      ("Ouvrez la VM", "<strong>Mes études → Bureau virtuel Linux</strong>, puis la machine voulue (tableau ci-dessous).", None),
       ("Connectez-vous à la VM", "Si on vous demande un login : <code>tpuser</code>, mot de passe <code>tpuser</code>. Un bureau Linux apparaît : vous êtes dans la VM.", None)])}
+<table class="t"><thead><tr><th>Pour…</th><th>Machine virtuelle</th></tr></thead><tbody>
+<tr><td>Linux, réseau, projet (serveurs <code>etuXXX</code>)</td><td><strong>« ULR – Ubuntu 22.04 – R.192 »</strong> (version « - 1 »)</td></tr>
+<tr><td>Création de sites web (VS Code)</td><td>la machine <strong>« Dev web »</strong></td></tr></tbody></table>
 {box("pit", "<ul><li>Avant de fermer la VM, <strong>demandez à votre enseignant si vos fichiers y sont conservés</strong> d'une séance à l'autre.</li></ul>")}
 </section>
-<section class="step rv" id="terminal"><span class="stepno">2</span><h2>Le terminal</h2>
-<p class="lead">Un [[terminal]] est une fenêtre où l'on <strong>donne des ordres à l'ordinateur en les écrivant</strong>, au lieu de cliquer. On s'en sert pour travailler sur un serveur, qui n'a pas d'écran.</p>
-<p>Sur la VM, ouvrez-le avec <span class="kbd">Ctrl</span>+<span class="kbd">Alt</span>+<span class="kbd">T</span>. Tapez une commande après le <code>$</code>, puis <span class="kbd">Entrée</span>.</p>
-<div class="card"><pre>$ <b>ls</b>      <i># liste les fichiers du dossier</i>
-$ <b>cd js</b>   <i># entre dans le dossier « js »</i></pre></div>
-{box("tip", "<ul><li>Quand vous tapez un mot de passe, <strong>rien ne s'affiche</strong> : c'est normal.</li><li>Les majuscules comptent.</li></ul>")}
+<section class="step rv" id="linux"><span class="stepno">2</span><h2>Les dossiers de Linux</h2>
+<p class="lead">Tout part de la racine <code>/</code>. Les dossiers que vous croiserez :</p>
+<table class="t"><thead><tr><th>Dossier</th><th>Ce qu'il contient</th></tr></thead><tbody>
+<tr><td><code>/home</code></td><td>Les dossiers personnels des utilisateurs (le vôtre : <code>/home/tpuser</code>, noté <code>~</code>).</td></tr>
+<tr><td><code>/etc</code></td><td>Les fichiers de configuration du système.</td></tr>
+<tr><td><code>/var/www/html</code></td><td>Les fichiers du site que sert Apache (projet).</td></tr>
+<tr><td><code>/tmp</code></td><td>Des fichiers temporaires.</td></tr>
+<tr><td><code>/bin</code>, <code>/sbin</code></td><td>Les programmes essentiels du système.</td></tr></tbody></table>
 </section>
-<section class="step rv" id="nav"><span class="stepno">3</span><h2>Le navigateur</h2>
-<p class="lead">Le navigateur (Firefox, Chrome…) <strong>demande des pages à des serveurs et les affiche</strong>.</p>
-<ul><li><span class="kbd">F5</span> : recharger la page, après chaque modification.</li><li><span class="kbd">F12</span> : ouvrir la [[console]], où le navigateur écrit ses erreurs en rouge. <em>C'est votre meilleur outil pour trouver un problème.</em></li></ul>
+<section class="step rv" id="terminal"><span class="stepno">3</span><h2>Le terminal</h2>
+<p class="lead">Un [[terminal]] est une fenêtre où l'on <strong>donne des ordres à l'ordinateur en les écrivant</strong>, au lieu de cliquer. Le programme qui les comprend s'appelle le [[shell]] (sous Linux : <strong>bash</strong>). On s'en sert pour travailler sur un serveur, qui n'a pas d'écran.</p>
+<p>Sur la VM, ouvrez-le avec <span class="kbd">Ctrl</span>+<span class="kbd">Alt</span>+<span class="kbd">T</span>.</p>
+<h3>Lire l'invite</h3>
+<div class="card"><pre>tpuser@u22…:~$ <b>ls</b></pre><p><code>tpuser</code> = votre login · <code>u22…</code> = le nom de la machine (il contient un numéro propre à la vôtre) · <code>~</code> = vous êtes dans votre dossier personnel · <code>$</code> = vous pouvez écrire. Tapez votre commande <strong>après le <code>$</code></strong>, puis <span class="kbd">Entrée</span>.</p></div>
+<h3>Les commandes essentielles</h3>
+<table class="t"><thead><tr><th>Commande</th><th>À quoi elle sert</th><th>Exemple</th></tr></thead><tbody>
+<tr><td><code>pwd</code></td><td>Affiche le dossier où vous êtes</td><td><code>pwd</code></td></tr>
+<tr><td><code>ls</code></td><td>Liste le contenu du dossier</td><td><code>ls -la</code> (détails + fichiers cachés)</td></tr>
+<tr><td><code>cd</code></td><td>Change de dossier</td><td><code>cd css</code> · <code>cd ..</code> (remonter) · <code>cd ~</code></td></tr>
+<tr><td><code>mkdir</code></td><td>Crée un dossier</td><td><code>mkdir projet</code></td></tr>
+<tr><td><code>touch</code></td><td>Crée un fichier vide</td><td><code>touch notes.txt</code></td></tr>
+<tr><td><code>cp</code> · <code>mv</code></td><td>Copie · déplace ou renomme</td><td><code>cp a.txt b.txt</code> · <code>mv a.txt dossier/</code></td></tr>
+<tr><td><code>rm</code></td><td>Supprime un fichier (<strong>sans corbeille</strong>)</td><td><code>rm fichier.txt</code></td></tr>
+<tr><td><code>cat</code></td><td>Affiche le contenu d'un fichier</td><td><code>cat fichier.txt</code></td></tr>
+<tr><td><code>nano</code></td><td>Édite un fichier dans le terminal</td><td><code>nano index.html</code></td></tr>
+<tr><td>[[sudo]]</td><td>Exécute avec les droits d'administrateur</td><td><code>sudo apt update</code></td></tr>
+<tr><td><code>chown</code> · <code>chmod</code></td><td>Change le propriétaire · les permissions d'un fichier</td><td><code>sudo chown -R etudiant:etudiant /var/www/html</code></td></tr>
+<tr><td><code>man</code></td><td>Affiche le manuel d'une commande</td><td><code>man ls</code></td></tr>
+<tr><td><code>ssh</code></td><td>Se connecte à un autre ordinateur</td><td>voir la page Projet</td></tr></tbody></table>
+{box("tip", "<ul><li>Touche <span class=\"kbd\">↑</span> : rappelle la commande précédente. Touche <span class=\"kbd\">Tab</span> : complète un nom de fichier.</li><li>Quand vous tapez un mot de passe, <strong>rien ne s'affiche</strong> : c'est normal.</li><li>Les majuscules comptent : <code>Documents</code> et <code>documents</code> sont deux noms différents.</li></ul>")}
 </section>
-<section class="step rv" id="serveur"><span class="stepno">4</span><h2>Serveur, IP, port</h2>
-<div class="grid2"><div class="card"><h3>[[serveur|Serveur]]</h3><p>Un ordinateur toujours allumé qui répond aux demandes des autres.</p></div>
-<div class="card"><h3>[[IP|Adresse IP]]</h3><p>L'adresse d'une machine, comme <code>10.192.12.11</code> : le numéro de la rue.</p></div>
+<section class="step rv" id="reseau"><span class="stepno">4</span><h2>Le réseau</h2>
+<p class="lead">Un message est découpé en petits paquets. Chaque paquet porte l'adresse de départ et d'arrivée.</p>
+<div class="grid2">
+<div class="card"><h3>[[serveur|Serveur]]</h3><p>Un ordinateur toujours allumé qui répond aux demandes des autres.</p></div>
+<div class="card"><h3>[[IP|Adresse IP]]</h3><p>L'adresse d'une machine sur le réseau, comme <code>10.192.12.11</code> : le numéro de la rue.</p></div>
+<div class="card"><h3>[[adresse MAC|Adresse MAC]]</h3><p>L'identité unique de la carte réseau : elle sert à se parler sur le <em>même</em> réseau local.</p></div>
 <div class="card"><h3>[[port|Port]]</h3><p>Une porte précise de la machine, comme <code>8443</code> : le numéro de l'appartement.</p></div></div>
+<h3>Deux commandes pour observer</h3>
+<table class="t"><thead><tr><th>Commande</th><th>Ce qu'elle montre</th></tr></thead><tbody>
+<tr><td><code>ip a</code></td><td>Vos interfaces réseau, avec leur adresse IP et leur adresse MAC.</td></tr>
+<tr><td><code>ping -c 4 google.com</code></td><td>Teste si une machine répond (4 essais) et mesure le temps de trajet.</td></tr></tbody></table>
+<p>[[HTTP]] est la langue que parlent le navigateur et le serveur pour s'échanger des pages.</p>
+</section>
+<section class="step rv" id="nav"><span class="stepno">5</span><h2>Le navigateur</h2>
+<p class="lead">Le navigateur (Firefox, Chrome…) <strong>demande des pages à des serveurs et les affiche</strong>.</p>
+<p>La touche <span class="kbd">F12</span> ouvre les <strong>outils de développement</strong> : vous voyez en même temps la page, le texte HTML qui la décrit, et sa feuille de style.</p>
+<ul><li><strong>Inspecteur</strong> : montre le code HTML de chaque élément de la page.</li><li><strong>[[console]]</strong> : le navigateur y écrit ses erreurs en rouge. <em>C'est votre meilleur outil pour trouver un problème.</em></li><li><span class="kbd">F5</span> : recharger la page, après chaque modification.</li></ul>
+</section>
+<section class="step rv" id="web"><span class="stepno">6</span><h2>Une page web</h2>
+<p class="lead">Un site est un <strong>dossier de fichiers</strong> : chacun a un rôle.</p>
+<table class="t"><thead><tr><th>Fichier</th><th>Rôle</th></tr></thead><tbody>
+<tr><td><code>.html</code> ([[HTML]])</td><td>La structure et le contenu, avec des [[balise|balises]] : <code>&lt;p&gt;texte&lt;/p&gt;</code>.</td></tr>
+<tr><td><code>.css</code> ([[CSS]])</td><td>L'apparence : couleurs, tailles, disposition.</td></tr>
+<tr><td><code>.js</code> ([[JavaScript]])</td><td>Le comportement : réagir à un clic, modifier la page.</td></tr></tbody></table>
+<ul><li>Une balise peut contenir d'autres balises : la page est un <strong>arbre</strong>, que le navigateur appelle le [[DOM]].</li><li>Un [[attribut]] précise une balise : dans <code>&lt;a href="equipe.html"&gt;</code>, <code>href</code> dit où mène le lien.</li><li>Le <strong>chemin</strong> compte : <code>css/style.css</code> = le fichier <code>style.css</code> dans le dossier <code>css</code>.</li></ul>
+<h3>Écrire le code</h3>
+<p>On utilise un éditeur pour le code (<strong>Visual Studio Code</strong>), pas Word. <strong>Ouvrez le dossier</strong> du site (Fichier → Ouvrir un dossier), pas un seul fichier : c'est le mode « projet ». Enregistrez avec <span class="kbd">Ctrl</span>+<span class="kbd">S</span>, puis ouvrez <code>index.html</code> dans le navigateur.</p>
+</section>
+<section class="step rv" id="bdd"><span class="stepno">7</span><h2>Une base de données</h2>
+<p class="lead">Une [[base de données]] range l'information dans des [[table|tables]], comme des tableaux : une colonne par type d'information, une ligne par enregistrement.</p>
+<div class="grid2">
+<div class="card"><h3>[[clé primaire|Clé primaire]]</h3><p>La colonne qui identifie chaque ligne de façon unique (par exemple un numéro d'étudiant).</p></div>
+<div class="card"><h3>[[clé étrangère|Clé étrangère]]</h3><p>Une colonne qui contient la clé primaire d'<em>une autre</em> table : elle relie les deux tables.</p></div></div>
+<p>Le logiciel qui les gère est un [[SGBD]] (MySQL, par exemple, avec l'interface phpMyAdmin). On lui parle en SQL : <code>SELECT nom, prenom FROM Etudiant</code>.</p>
 <p style="margin-top:1.2rem"><a class="btn" href="tp.html">Passer au TP</a> <a class="btn ghost" href="projet.html">Voir le projet</a></p>
 </section>
 </main></div>"""
