@@ -706,26 +706,12 @@ $ <b>cd js</b>   <i># entre dans le dossier « js »</i></pre></div>
 
 # ------------------------------------------------------------------ Index
 idx = f"""
-{hero("Introduction aux Systèmes Informatiques · L1 Informatique", "Comprendre ce qu'il faut faire, <em>en le voyant bouger</em> ",
- "Chaque TP et le projet sont expliqués pas à pas avec des animations : le trajet d'une requête, la jointure de deux tables, l'attribut <code>defer</code>, la console du navigateur, le CSS en direct… Ouvrez la page de votre TP, cochez au fur et à mesure.",
- ["La Rochelle Université","HTML · CSS · JS · SQL","Linux · Apache · SSH"])}
+{hero("Introduction aux Systèmes Informatiques · L1 Informatique", "Les TP et le projet, <em>pas à pas</em>", "Choisissez ce que vous voulez faire.", [])}
 <div class="wrap">
-<section class="rv" style="padding:1rem 0 2rem"><div class="cards">
-<a class="tile" href="bases.html"><div class="em">AVANT</div><h3>Les bases</h3><p>ENT, machine virtuelle, terminal, navigateur : tout ce qu'il faut savoir avant de commencer.</p></a>
-<a class="tile" href="tp.html#pokemons"><div class="em">TP 1</div><h3>TP · Ligue Pokémon</h3><p>Créer la page web d'une ligue : requête SQL → tableau de résultats. ≈ 90 min.</p></a>
-<a class="tile" href="tp.html#autoecole"><div class="em">TP 2</div><h3>TP · Auto-école</h3><p>Même démarche, autre base : élèves, moniteurs et cours de conduite. ≈ 90 min.</p></a>
-<a class="tile" href="projet.html"><div class="em">PROJET</div><h3>Projet final &amp; TE</h3><p>Serveur Apache, SSH/SFTP, site complet connecté à une base de données.</p></a></div></section>
-<section class="step rv"><h2>L'idée à retenir : le chemin d'une requête</h2>
-<p class="lead">Dans tous les TP, c'est la même mécanique. Vous écrivez <strong>la page</strong> ; le reste est fourni. Regardez le trajet d'une requête SQL, de votre page à la base de données, et retour.</p>
-{flow("index","base de données")}</section>
-<section class="step rv"><h2>Par où commencer ?</h2>
-{pas([("Choisissez votre TP", "Cliquez sur la carte du TP de la séance (Pokémons ou Auto-école), ou sur le projet final.", None), ("Lisez dans l'ordre", "Chaque page est découpée en étapes numérotées avec le temps conseillé. Ne sautez pas d'étape.", None), ("Un mot que vous ne connaissez pas ?", "Les mots soulignés en pointillés ont une définition : passez la souris dessus. Tout est aussi dans le lexique en bas de page.", None), ("Ça ne marche pas ?", "Chaque page a une boîte « Je suis bloqué(e) » : suivez-la avant d'appeler l'enseignant.", None)])}
-</section>
-<section class="step rv"><h2>Comment utiliser ce site</h2>
-<div class="grid2"><div class="card"><h3> Regardez</h3><p>Chaque notion clé a une animation : lancez-la, rejouez-la, cliquez sur les étapes.</p></div>
-<div class="card"><h3> Cochez</h3><p>Les cahiers des charges sont interactifs. Votre progression reste dans <em>votre</em> navigateur.</p></div>
-<div class="card"><h3> Corrigez avec la console</h3><p>Premier réflexe en cas de problème : <span class="kbd">F12</span> → Console.</p></div>
-<div class="card"><h3> Sujets officiels</h3><p><a href="sujets/sujet-pokemons.pdf">TP Pokémons</a> · <a href="sujets/sujet-autoecole.pdf">TP Auto-école</a> · <a href="sujets/projet-2026.pdf">Projet 2026</a><br>En cas de doute, le sujet PDF fait foi.</p></div></div></section>
+<section style="padding:1rem 0 3rem"><div class="cards">
+<a class="tile" href="bases.html"><div class="em">AVANT</div><h3>Les bases</h3><p>ENT, machine virtuelle, terminal, navigateur.</p></a>
+<a class="tile" href="tp.html"><div class="em">TP</div><h3>Les TP</h3><p>Ligue Pokémon ou Auto-école : créer une page web connectée à une base de données.</p></a>
+<a class="tile" href="projet.html"><div class="em">PROJET</div><h3>Le projet</h3><p>Votre serveur, votre site, votre base de données.</p></a></div></section>
 </div>"""
 (OUT / "index.html").write_text(page("Accueil", idx, "index.html"))
 print("ok")
