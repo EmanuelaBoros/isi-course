@@ -148,8 +148,12 @@ def flow(key, dblabel):
 <div class="controls"><button class="btn play">▶ Lire l'animation</button><button class="btn ghost prev">← Précédente</button><button class="btn ghost next">Suivante →</button></div>
 <script type="application/json">{json.dumps(dict(steps=steps, sql=sql, rows=rows), ensure_ascii=False)}</script></div>"""
 
+def _outline(t):
+    # structure seulement : les noms, classes et attributs restent à écrire par l'étudiant
+    return re.sub(r"<(\w+)\s[^>]*>", r"<\1 …>", t)
+
 def lines_html(lines):
-    return "".join(f'<div class="ln miss" data-req="{r}">{E(t)}</div>' for t, r in lines)
+    return "".join(f'<div class="ln miss" data-req="{r}">{E(_outline(t))}</div>' for t, r in lines)
 
 def builder(prefix, reqs, lines, warn=""):
     items = "".join(f'<li><label><input type="checkbox" data-req="{i}" data-msg="{q(m)}"><span>{t}</span></label></li>' for i, t, m in reqs)
@@ -200,7 +204,12 @@ def schema(tables):
         out += f'<div class="tbl"><h4>{E(name)}</h4><ul>{lis}</ul></div>'
     return f'<div class="schema">{out}</div>'
 
+CSS_HINT = {"fixhead":"position, top… + un espace en haut du contenu (padding)","round":"border-radius","zebra":"tr:nth-child(even) et :hover","errbox":"border, background (sur la classe des messages)",
+  "hoverbtn":":hover (sur le bouton)","borders":"border (sur td et th)","errred":"color","fixfoot":"position, bottom… + un espace en bas du contenu",
+  "color":"background, color","size":"font-size, padding","zebra2":"tr:nth-child(even)"}
+
 def csslab(rows_data, hdr, cols, msg, toggles):
+    toggles = [(c, t, "/* À vous de l'écrire. Cherchez sur MDN : " + CSS_HINT.get(c, "la propriété qui produit cet effet") + " */") for c, t, _ in toggles]
     ths = "".join(f"<th>{c}</th>" for c in cols)
     trs = "".join("<tr>" + "".join(f"<td>{E(c)}</td>" for c in r) + "</tr>" for r in rows_data)
     tg = "".join(f'<label class="chk"><input type="checkbox" data-cls="{c}" data-css="{q(css)}"> <span>{E(t)}</span></label>' for c, t, css in toggles)
@@ -324,7 +333,7 @@ STEPS = {
         ("Les quatre blocs du <code>body</code>", "Ajoutez, <strong>directement dans <code>body</code></strong>, dans cet ordre : un <code>header</code>, un <code>main</code>, un <code>aside</code> et un <code>footer</code>. Donnez à l'<code>aside</code> la classe <code>messagesErreur</code> et laissez-le <strong>vide</strong>.", "Une classe s'écrit dans la balise ouvrante : <code>&lt;aside class=\"…\"&gt;</code>."),
         ("Les deux sections de <code>main</code>", "Dans <code>main</code>, placez deux <code>section</code> : l'une avec <code>id=\"recherche\"</code>, l'autre avec <code>id=\"resultats\"</code>. La seconde reste <strong>vide</strong> : c'est le programme qui y mettra le tableau.", None),
         ("Le formulaire dans « recherche »", "Dans la section <code>recherche</code>, créez un <code>form</code> de classe <code>formulaireRequete</code>. Dedans : un champ texte avec <code>name=\"requeteSQL\"</code> et un bouton <code>type=\"submit\"</code>.", "<code>name</code> et <code>id</code> sont deux choses différentes : ici, le sujet demande bien un attribut <strong>name</strong>."),
-        ("Lier le script", "Dans le <code>head</code>, ajoutez <code>&lt;script src=\"js/script.js\" defer&gt;&lt;/script&gt;</code>. Sans <code>defer</code>, rien ne marche (voir plus bas).", None),
+        ("Lier le script", "Dans le <code>head</code>, ajoutez une balise <code>script</code> qui charge <code>js/script.js</code>, avec l'attribut <code>defer</code>. Sans <code>defer</code>, rien ne marche (voir plus bas).", None),
         ("Tester", "<strong>Ouvrez votre page dans le navigateur</strong>, au choix :<br><strong>• Façon 1, la plus simple : directement dans Firefox.</strong> Double-cliquez sur le fichier <code>index.html</code> (ou clic droit → <em>Ouvrir avec</em> → <em>Firefox</em>). Après chaque modification : enregistrez (<span class=\"kbd\">Ctrl</span>+<span class=\"kbd\">S</span>), puis rechargez la page (<span class=\"kbd\">F5</span>).<br><strong>• Façon 2 : avec [[Live Server]], dans VS Code.</strong> Cliquez sur le bouton <strong>« Go Live »</strong>, tout en bas à droite de la fenêtre de VS Code (dans la barre de couleur). Ou : clic droit sur <code>index.html</code> → <em>Open with Live Server</em>. La page se recharge toute seule à chaque enregistrement. Pas de bouton « Go Live » ? L'extension n'est pas installée : utilisez la façon 1.<br><br>Puis ouvrez la <strong>console</strong> (<span class=\"kbd\">F12</span>, onglet <em>Console</em>) : <strong>aucune erreur rouge = c'est bon.</strong> Sinon, la console vous dit ce qui manque.", None)],
    pits=["Écrire <code>Recherche</code> au lieu de <code>recherche</code> : les <strong>majuscules comptent</strong>.", "Mettre <code>header</code> <em>dans</em> <code>main</code> : il doit être enfant <strong>direct</strong> de <code>body</code>.", "Oublier <code>defer</code>, ou écrire le chemin <code>script.js</code> au lieu de <code>js/script.js</code>.", "Écrire du texte dans <code>resultats</code> ou dans l'<code>aside</code> : ils doivent rester <strong>vides</strong>.", "Modifier le fichier mais ne pas recharger la page (<span class=\"kbd\">F5</span>)."]),
  "autoecole": dict(
@@ -333,7 +342,7 @@ STEPS = {
         ("Les trois blocs du <code>body</code>", "Ajoutez, <strong>directement dans <code>body</code></strong>, dans cet ordre : un <code>header</code>, un <code>main</code> et un <code>footer</code>.", None),
         ("Les trois sections de <code>main</code>", "Dans <code>main</code>, placez trois <code>section</code> : une avec la classe <code>saisieRequete</code> (le formulaire), une avec la classe <code>affichageDesErreurs</code>, une avec la classe <code>affichageBD</code>. Les deux dernières restent <strong>vides</strong>.", "Une classe s'écrit dans la balise ouvrante : <code>&lt;section class=\"…\"&gt;</code>."),
         ("Le formulaire dans « saisieRequete »", "Dans la section <code>saisieRequete</code>, créez un <code>form</code> avec <code>id=\"formRequete\"</code>. Dedans : un champ texte avec <code>name=\"requete\"</code> et un bouton <code>type=\"submit\"</code>.", "Ici le formulaire a un <strong>id</strong> et le champ un <strong>name</strong> : ce ne sont pas les mêmes attributs."),
-        ("Lier le script", "Dans le <code>head</code>, ajoutez <code>&lt;script src=\"js/script.js\" defer&gt;&lt;/script&gt;</code>. Sans <code>defer</code>, rien ne marche (voir plus bas).", None),
+        ("Lier le script", "Dans le <code>head</code>, ajoutez une balise <code>script</code> qui charge <code>js/script.js</code>, avec l'attribut <code>defer</code>. Sans <code>defer</code>, rien ne marche (voir plus bas).", None),
         ("Tester", "<strong>Ouvrez votre page dans le navigateur</strong>, au choix :<br><strong>• Façon 1, la plus simple : directement dans Firefox.</strong> Double-cliquez sur le fichier <code>index.html</code> (ou clic droit → <em>Ouvrir avec</em> → <em>Firefox</em>). Après chaque modification : enregistrez (<span class=\"kbd\">Ctrl</span>+<span class=\"kbd\">S</span>), puis rechargez la page (<span class=\"kbd\">F5</span>).<br><strong>• Façon 2 : avec [[Live Server]], dans VS Code.</strong> Cliquez sur le bouton <strong>« Go Live »</strong>, tout en bas à droite de la fenêtre de VS Code (dans la barre de couleur). Ou : clic droit sur <code>index.html</code> → <em>Open with Live Server</em>. La page se recharge toute seule à chaque enregistrement. Pas de bouton « Go Live » ? L'extension n'est pas installée : utilisez la façon 1.<br><br>Puis ouvrez la <strong>console</strong> (<span class=\"kbd\">F12</span>, onglet <em>Console</em>) : <strong>aucune erreur rouge = c'est bon.</strong> Sinon, la console vous dit ce qui manque.", None)],
    pits=["Écrire <code>affichageBD</code> en minuscules : les <strong>majuscules comptent</strong>.", "Confondre <code>id</code> et <code>class</code> : le formulaire a un <strong>id</strong>, les sections ont une <strong>classe</strong>.", "Oublier <code>defer</code>, ou écrire le chemin <code>script.js</code> au lieu de <code>js/script.js</code>.", "Écrire du texte dans les sections d'erreurs ou de résultats : elles doivent rester <strong>vides</strong>.", "Modifier le fichier mais ne pas recharger la page (<span class=\"kbd\">F5</span>)."]),
 }
@@ -357,6 +366,7 @@ def tp_page(key, t):
 
 <section class="step rv" id="mission"><span class="stepno">Étape 1</span><h2>Votre mission</h2>
 <p class="lead">Le reste du site est <strong>déjà fait et installé sur le serveur</strong> : un programme [[JavaScript]] et des programmes [[PHP]] qui interrogent la [[base de données]]. Vous <strong>ne modifiez aucun de ces programmes</strong>. Vous créez seulement la page : le fichier <code>index.html</code> et sa feuille de style.</p>
+<div class="callout ok"><p><strong>Pourquoi ce TP ?</strong> Chaque site que vous utilisez (réseaux sociaux, ENT, boutiques en ligne) fonctionne comme celui-ci : <strong>une page dans votre navigateur, un serveur, une base de données</strong>. En construisant la page, vous comprenez comment ces trois éléments se parlent. Vous apprenez aussi trois habitudes utiles dans tous vos futurs cours d'informatique : <strong>suivre un cahier des charges à la lettre</strong>, <strong>lire un message d'erreur</strong> et <strong>trouver seul(e) la cause d'un bug</strong>.</p></div>
 <div class="callout err"><p><strong>La règle à retenir.</strong> Le programme JavaScript cherche dans votre page des éléments précis, avec des noms précis (des [[id|identifiants]], des [[classe|classes]], des [[balise|balises]]). Si <strong>un seul</strong> est absent ou mal écrit, il ne trouve pas ce qu'il cherche et <strong>refuse de démarrer</strong>. Votre travail : suivre le cahier des charges à la lettre.</p></div>
 <div class="callout info"><p><strong>Comment utiliser ce guide ?</strong> Lisez de haut en bas, dans l'ordre. Les mots soulignés en pointillés ont une définition (passez la souris dessus). Les cases à cocher servent à suivre votre avancement : elles restent enregistrées dans votre navigateur. Toutes les définitions sont aussi en bas, dans le <a href="#lexique">lexique</a>.</p></div>
 <h3>À la fin de la séance, vous saurez</h3>
@@ -434,7 +444,7 @@ def tp_page(key, t):
 <h3>Comment s'écrit une règle CSS</h3>
 {css_anat()}
 <p>Pour viser un élément par son <code>id</code> on écrit <code>#nom</code>, par sa classe <code>.nom</code>, par sa balise simplement <code>nom</code>.</p>
-{pas([("Créer et lier la feuille de style", "Dans le <code>head</code> de <code>index.html</code>, ajoutez <code>&lt;link rel=\"stylesheet\" href=\"css/style.css\"&gt;</code>.", "Pour vérifier que le lien marche, écrivez dans <code>style.css</code> : <code>body { background: lightyellow; }</code>. Si le fond change, c'est bon (vous pouvez ensuite effacer cette ligne)."),
+{pas([("Créer et lier la feuille de style", "Dans le <code>head</code> de <code>index.html</code>, ajoutez une balise <code>link</code> qui relie la feuille <code>css/style.css</code> (cherchez <em>link rel stylesheet</em> sur MDN).", "Pour vérifier que le lien marche, écrivez dans <code>style.css</code> : <code>body { background: lightyellow; }</code>. Si le fond change, c'est bon (vous pouvez ensuite effacer cette ligne)."),
       ("Ajouter les contraintes une par une", "Écrivez le CSS d'une contrainte, enregistrez, rechargez, vérifiez. Puis passez à la suivante. Ne faites pas tout d'un coup.", None),
       ("Observer, puis écrire", "La maquette ci-dessous montre l'effet de chaque contrainte et le CSS associé. Cochez pour voir, <strong>faites défiler la maquette</strong>, puis écrivez votre propre version.", None)])}
 {csslab(t['css']['rows'], t['css']['hdr'], t['css']['cols'], t['css']['msg'], t['css']['toggles'])}
@@ -554,6 +564,7 @@ proj_body = f"""
 <aside class="side"><b>Sommaire</b><a href="#archi">0 · Vue d'ensemble</a><a href="#serveur">1 · Votre serveur</a><a href="#apache">2 · Installer Apache</a><a href="#visu">3 · Visualiser</a><a href="#deposer">3b · Déposer vos fichiers</a><a href="#site">4 · Créer le site</a><a href="#bdd">5 · La base PROF</a><a href="#css">6 · Style</a><a href="#rendu">7 · Mise en ligne</a><a href="#lexique">Lexique</a></aside>
 <main>
 <section class="step rv" id="archi"><h2>Vue d'ensemble</h2>
+<div class="callout ok"><p><strong>Pourquoi ce projet ?</strong> Dans les TP, le serveur était déjà prêt. Ici, <strong>vous mettez en ligne votre propre site</strong> : vous vous connectez à une machine distante, vous installez un serveur web, vous y déposez vos fichiers et vous le reliez à une base de données. C'est le chemin complet, de votre ordinateur jusqu'à une page visible par d'autres. Vous y gagnez une vue d'ensemble de ce qu'est un système d'information, et des gestes (terminal, SSH, transfert de fichiers) que vous réutiliserez dans toute la suite de la licence.</p></div>
 <div class="callout ok"><p><strong>Tout premier pas : récupérer votre serveur personnel (<code>etuXXX</code>).</strong></p><ol>
 <li>Connectez-vous à l'ENT (<a href="https://ent.univ-lr.fr">ent.univ-lr.fr</a>) avec votre compte, puis : <strong>Mes études → Bureau virtuel Linux</strong> → choisissez la machine virtuelle <strong>« ULR – Ubuntu 22.04 – R.192 »</strong> (login <code>tpuser</code>, mot de passe <code>tpuser</code>).</li>
 <li>Dans son navigateur, ouvrez <a href="http://10.192.12.11:8443/">http://10.192.12.11:8443/</a>.</li>
